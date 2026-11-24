@@ -1,0 +1,175 @@
+<?php
+
+return [
+    // General
+    'app_name' => 'FCNFLS',
+    'home' => 'Home',
+    'facilities' => 'Facilities',
+    'interactive_map' => 'Interactive Map',
+    'about' => 'About',
+    'search' => 'Search',
+    'reset' => 'Reset',
+    'back' => 'Back',
+    'view_details' => 'View Details',
+    'get_directions' => 'Get Directions',
+    'explore_facilities' => 'Explore Facilities',
+
+    // Homepage - shared labels
+    'hero_title' => 'Find Your Destination',
+    'hero_description' => 'Search and explore facilities across FTMK.',
+    'search_placeholder' => 'Search lecture rooms, laboratories...',
+    'browse_facilities' => 'Browse Facilities',
+
+    // Facility Directory
+    'facility_directory' => 'Facility Directory',
+    'facility_directory_description' =>
+        'Find lecture rooms, laboratories and other facilities across FTMK.',
+    'search_facilities' => 'Search Facilities',
+    'facility_type' => 'Facility Type',
+    'floor' => 'Level',
+    'all_floors' => 'All Levels',
+    'all_types' => 'All Types',
+    'filter' => 'Filter',
+    'clear_filters' => 'Clear Filters',
+    'results' => 'Results',
+    'no_facilities' => 'No facilities found.',
+    'try_another_search' => 'Try another search or adjust your filters.',
+
+    // Location
+    'block' => 'Block',
+    'level' => 'Level',
+    'room_number' => 'Map Room Number',
+    'location' => 'Location',
+    'capacity' => 'Capacity',
+    'seats' => 'seats',
+    'not_available' => 'Not available',
+
+    // Facility Types
+    'type_lecture' => 'Lecture Room',
+    'type_lab' => 'Laboratory',
+    'type_research_lab' => 'Research Laboratory',
+    'type_studio' => 'Studio',
+    'type_meeting' => 'Meeting Room',
+    'type_common_area' => 'Common Area',
+    'type_recreation' => 'Recreation',
+    'type_other' => 'Other Facility',
+
+    // Facility Details
+    'facility_details' => 'Facility Details',
+    'facility_information' => 'Facility Information',
+    'view_on_map' => 'View on Map',
+    'back_to_facilities' => 'Back to Facilities',
+    'facility_not_found' => 'Facility not found.',
+
+    // Map & Navigation
+    'select_floor' => 'Select Level',
+    'select_start' => 'Select Starting Point',
+    'select_destination' => 'Select Destination',
+    'start_navigation' => 'Start Navigation',
+    'route' => 'Route',
+    'stairs' => 'Stairs',
+    'lift' => 'Lift',
+
+    // Preferences
+    'language' => 'Language',
+    'appearance' => 'Appearance',
+    'light_mode' => 'Light Mode',
+    'dark_mode' => 'Dark Mode',
+
+    // Footer
+    'quick_links' => 'Quick Links',
+    'copyright' => 'All rights reserved.',
+
+    // Homepage - original design
+    'home_meta_description' => 'FCNFLS helps the FTMK community discover lecture rooms, laboratories, and navigate campus with ease.',
+    'home_badge' => 'Your campus, made easier.',
+    'home_heading_first' => 'Find your way.',
+    'home_heading_second' => 'Explore with ease.',
+    'home_hero_description' => 'Discover lecture rooms, explore laboratories, and navigate FTMK effortlessly all in one place.',
+    'home_search_placeholder' => 'Search rooms or laboratories...',
+    'home_search_aria' => 'Search rooms or laboratories',
+    'home_view_map' => 'View Campus Map',
+    'home_discover_eyebrow' => 'Discover FTMK',
+    'home_discover_title_first' => 'Everything you need.',
+    'home_discover_title_second' => 'Right where you need it.',
+    'home_discover_description' => "Whether you're heading to class or looking for a computer lab, finding the right place should be simple.",
+    'home_lecture_eyebrow' => 'Learning Spaces',
+    'home_lecture_title' => 'Lecture Rooms.',
+    'home_lecture_description' => 'Find lecture rooms by name, room code, floor, or building location.',
+    'home_lab_eyebrow' => 'Practical Spaces',
+    'home_lab_title' => 'Laboratories.',
+    'home_lab_description' => 'Explore computer and specialized laboratories, equipment details, and locations.',
+    'home_steps_eyebrow' => 'Simple by Design',
+    'home_steps_title' => "Three steps. That's it.",
+    'home_steps_description' => "Getting around campus shouldn't be complicated.",
+    'step_search_title' => 'Search',
+    'step_search_description' => 'Enter a room name, room code, or laboratory to find your destination.',
+    'step_explore_title' => 'Explore',
+    'step_explore_description' => 'View facility information and locate your destination on the interactive floor plan.',
+    'step_navigate_title' => 'Navigate',
+    'step_navigate_description' => 'Select your starting point and follow the suggested route to your destination.',
+    'home_cta_title_first' => 'Your next destination',
+    'home_cta_title_second' => 'is just a search away.',
+    'home_cta_description' => 'Spend less time searching and more time doing what matters.',
+    'home_get_started' => 'Get Started',
+
+
+    // Facility Directory - full bilingual page
+    'directory_meta_description' => 'Search and explore lecture rooms, laboratories and other facilities at FTMK, UTeM.',
+    'directory_eyebrow' => 'Explore FTMK',
+    'directory_heading' => 'Explore Facilities.',
+    'directory_intro' => 'Discover lecture rooms and laboratories. Find the right space, right when you need it.',
+    'directory_total_facilities' => 'Total Facilities',
+    'directory_lecture_rooms' => 'Lecture Rooms',
+    'directory_laboratories' => 'Laboratories',
+    'directory_search_placeholder' => 'Room name or location...',
+    'directory_reset_filters' => 'Reset Filters',
+    'directory_available' => 'Available Facilities',
+    'directory_found_one' => '%d facility found',
+    'directory_found_many' => '%d facilities found',
+    'directory_page_of' => 'Page %d of %d',
+    'directory_no_results_description' => 'Try a different search keyword or adjust your filters.',
+    'directory_location_fallback' => 'Explore this facility and its location.',
+    'directory_view_details_for' => 'View details for %s',
+    'directory_pagination' => 'Facility pagination',
+    'directory_go_to_page' => 'Go to page %d',
+    'directory_previous' => 'Previous',
+    'directory_next' => 'Next',
+
+
+    // Facility Details - bilingual page
+    'details_meta_description' => 'View facility information and floor location in FCNFLS.',
+    'details_not_found_description' => 'The facility you\'re looking for doesn\'t exist or may have been removed.',
+    'details_facility_number' => 'Facility',
+    'details_intro' => 'Explore facility information, floor location, and navigation options.',
+    'details_overview' => 'Overview.',
+    'details_max_capacity' => 'Maximum Capacity',
+    'details_located_on' => 'Located On',
+    'details_facility_id' => 'Facility ID',
+    'details_location_heading' => 'Location Details',
+    'details_location_unavailable' => 'No additional location information is available for this facility.',
+    'details_floor_plan' => 'Floor Plan',
+    'details_floor_plan_alt' => '%s floor plan',
+    'details_floor_plan_for' => 'Floor plan for %s.',
+    'details_floor_plan_soon' => 'Floor plan coming soon.',
+    'details_floor_plan_missing' => 'The floor plan for this location has not been uploaded yet.',
+    'details_ready' => 'Ready to go?',
+    'details_navigation_description' => 'Locate this facility on the campus map and explore its floor location.',
+    'details_view_campus_map' => 'View on Campus Map',
+    'details_quick_facts' => 'Quick Facts',
+    'details_category' => 'Category',
+
+
+    // Footer - shared across all pages
+    'footer_description' => 'Making campus navigation simpler, smarter, and more accessible for the FTMK community. Discover your destination with confidence.',
+    'footer_campus_navigation' => 'Campus Navigation',
+    'footer_explore' => 'Explore',
+    'footer_quick_access' => 'Quick Access',
+    'footer_sign_in' => 'Sign In',
+    'footer_register' => 'Register',
+    'footer_explore_rooms' => 'Explore Rooms',
+    'footer_faculty_name' => 'Faculty of Information and Communication Technology',
+    'footer_rights_reserved' => 'All rights reserved.',
+    'footer_designed_for' => 'Designed for the FTMK community.',
+
+];

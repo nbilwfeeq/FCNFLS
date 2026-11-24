@@ -1,0 +1,247 @@
+{
+  "floor": 1,
+  "svg": "floor-1.svg",
+  "mapping_version": 2,
+  "mappings": {
+    "room-shape-8": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-10": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-2": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-1": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-23": {
+      "type": "room",
+      "facility_id": 12,
+      "facility_name": "BIOCORE Research Lab"
+    },
+    "room-shape-22": {
+      "type": "room",
+      "facility_id": 13,
+      "facility_name": "OPTIMASS Research Lab"
+    },
+    "room-shape-12": {
+      "type": "room",
+      "facility_id": 6,
+      "facility_name": "Lobby"
+    },
+    "room-shape-14": {
+      "type": "room",
+      "facility_id": 5,
+      "facility_name": "C-ACT"
+    },
+    "room-shape-15": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-19": {
+      "type": "room",
+      "facility_id": 11,
+      "facility_name": "Programming Lab 2"
+    },
+    "room-shape-9": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-7": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-6": {
+      "type": "room",
+      "facility_id": 22,
+      "facility_name": "Metaverse Studio"
+    },
+    "room-shape-4": {
+      "type": "room",
+      "facility_id": 23,
+      "facility_name": "Lecture Room 14"
+    },
+    "room-shape-5": {
+      "type": "room",
+      "facility_id": 24,
+      "facility_name": "Students Common Room"
+    },
+    "room-shape-3": {
+      "type": "room",
+      "facility_id": 25,
+      "facility_name": "Game Arena"
+    },
+    "room-shape-18": {
+      "type": "room",
+      "facility_id": 26,
+      "facility_name": "Lecture Room 13"
+    },
+    "room-shape-17": {
+      "type": "room",
+      "facility_id": 27,
+      "facility_name": "MTDS Lab (FAIX)"
+    },
+    "room-shape-25": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-24": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-29": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-11": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-16": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-13": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-21": {
+      "type": "unavailable",
+      "facility_id": null,
+      "facility_name": null
+    },
+    "room-shape-33": {
+      "type": "room",
+      "facility_id": 7,
+      "facility_name": "Lecture Room 6"
+    },
+    "room-shape-26": {
+      "type": "room",
+      "facility_id": 8,
+      "facility_name": "Lecture Room 7"
+    },
+    "room-shape-27": {
+      "type": "room",
+      "facility_id": 9,
+      "facility_name": "VIVA Room"
+    },
+    "room-shape-20": {
+      "type": "room",
+      "facility_id": 10,
+      "facility_name": "Programming Lab 1"
+    },
+    "room-shape-28": {
+      "type": "room",
+      "facility_id": 14,
+      "facility_name": "Software Engineering Lab 1"
+    },
+    "room-shape-30": {
+      "type": "room",
+      "facility_id": 15,
+      "facility_name": "Software Engineering Lab 2"
+    },
+    "room-shape-31": {
+      "type": "room",
+      "facility_id": 16,
+      "facility_name": "Software Engineering Lab 3"
+    },
+    "room-shape-34": {
+      "type": "room",
+      "facility_id": 17,
+      "facility_name": "Lecture Room 5"
+    },
+    "room-shape-35": {
+      "type": "room",
+      "facility_id": 18,
+      "facility_name": "Lecture Room 4"
+    },
+    "room-shape-37": {
+      "type": "room",
+      "facility_id": 19,
+      "facility_name": "Lecture Room 3"
+    },
+    "room-shape-36": {
+      "type": "room",
+      "facility_id": 20,
+      "facility_name": "Lecture Room 2"
+    },
+    "room-shape-32": {
+      "type": "room",
+      "facility_id": 21,
+      "facility_name": "Lecture Room 1"
+    },
+    "lift-1": {
+      "type": "lift",
+      "facility_id": null,
+      "facility_name": "lift-1"
+    },
+    "restroom-1_1_": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-1_1_"
+    },
+    "restroom-2_1_": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-2_1_"
+    },
+    "restroom-3": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-3"
+    },
+    "restroom-4": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-4"
+    },
+    "restroom-5": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-5"
+    },
+    "restroom-6": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-6"
+    },
+    "restroom-7": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-7"
+    },
+    "restroom-8": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-8"
+    },
+    "restroom-9": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-9"
+    },
+    "restroom-10": {
+      "type": "restroom",
+      "facility_id": null,
+      "facility_name": "restroom-10"
+    }
+  }
+}

@@ -1,0 +1,175 @@
+<?php
+
+return [
+    // General
+    'app_name' => 'FCNFLS',
+    'home' => 'Laman Utama',
+    'facilities' => 'Fasiliti',
+    'interactive_map' => 'Peta Interaktif',
+    'about' => 'Tentang Kami',
+    'search' => 'Cari',
+    'reset' => 'Set Semula',
+    'back' => 'Kembali',
+    'view_details' => 'Lihat Butiran',
+    'get_directions' => 'Dapatkan Arah',
+    'explore_facilities' => 'Terokai Fasiliti',
+
+    // Homepage - shared labels
+    'hero_title' => 'Cari Destinasi Anda',
+    'hero_description' => 'Cari dan terokai fasiliti di seluruh FTMK.',
+    'search_placeholder' => 'Cari bilik kuliah, makmal...',
+    'browse_facilities' => 'Lihat Senarai Fasiliti',
+
+    // Facility Directory
+    'facility_directory' => 'Direktori Fasiliti',
+    'facility_directory_description' =>
+        'Cari bilik kuliah, makmal dan fasiliti lain di seluruh FTMK.',
+    'search_facilities' => 'Cari Fasiliti',
+    'facility_type' => 'Jenis Fasiliti',
+    'floor' => 'Aras',
+    'all_floors' => 'Semua Aras',
+    'all_types' => 'Semua Jenis',
+    'filter' => 'Tapis',
+    'clear_filters' => 'Kosongkan Tapisan',
+    'results' => 'Keputusan',
+    'no_facilities' => 'Tiada fasiliti ditemui.',
+    'try_another_search' => 'Cuba carian lain atau ubah tapisan anda.',
+
+    // Location
+    'block' => 'Blok',
+    'level' => 'Aras',
+    'room_number' => 'Nombor Bilik Pada Peta',
+    'location' => 'Lokasi',
+    'capacity' => 'Kapasiti',
+    'seats' => 'tempat duduk',
+    'not_available' => 'Tiada maklumat',
+
+    // Facility Types
+    'type_lecture' => 'Bilik Kuliah',
+    'type_lab' => 'Makmal',
+    'type_research_lab' => 'Makmal Penyelidikan',
+    'type_studio' => 'Studio',
+    'type_meeting' => 'Bilik Mesyuarat',
+    'type_common_area' => 'Ruang Umum',
+    'type_recreation' => 'Rekreasi',
+    'type_other' => 'Fasiliti Lain',
+
+    // Facility Details
+    'facility_details' => 'Butiran Fasiliti',
+    'facility_information' => 'Maklumat Fasiliti',
+    'view_on_map' => 'Lihat Pada Peta',
+    'back_to_facilities' => 'Kembali ke Senarai Fasiliti',
+    'facility_not_found' => 'Fasiliti tidak ditemui.',
+
+    // Map & Navigation
+    'select_floor' => 'Pilih Aras',
+    'select_start' => 'Pilih Lokasi Permulaan',
+    'select_destination' => 'Pilih Destinasi',
+    'start_navigation' => 'Mula Navigasi',
+    'route' => 'Laluan',
+    'stairs' => 'Tangga',
+    'lift' => 'Lif',
+
+    // Preferences
+    'language' => 'Bahasa',
+    'appearance' => 'Penampilan',
+    'light_mode' => 'Mod Cerah',
+    'dark_mode' => 'Mod Gelap',
+
+    // Footer
+    'quick_links' => 'Pautan Pantas',
+    'copyright' => 'Hak cipta terpelihara.',
+
+    // Laman utama - reka bentuk asal
+    'home_meta_description' => 'FCNFLS membantu komuniti FTMK mencari bilik kuliah, makmal dan menavigasi kampus dengan mudah.',
+    'home_badge' => 'Kampus anda, kini lebih mudah.',
+    'home_heading_first' => 'Cari laluan anda.',
+    'home_heading_second' => 'Terokai dengan mudah.',
+    'home_hero_description' => 'Temui bilik kuliah, terokai makmal dan navigasi FTMK dengan mudah di satu tempat.',
+    'home_search_placeholder' => 'Cari bilik atau makmal...',
+    'home_search_aria' => 'Cari bilik atau makmal',
+    'home_view_map' => 'Lihat Peta Kampus',
+    'home_discover_eyebrow' => 'Terokai FTMK',
+    'home_discover_title_first' => 'Semua yang anda perlukan.',
+    'home_discover_title_second' => 'Di lokasi yang tepat.',
+    'home_discover_description' => 'Sama ada anda menuju ke kelas atau mencari makmal komputer, pencarian lokasi sepatutnya mudah.',
+    'home_lecture_eyebrow' => 'Ruang Pembelajaran',
+    'home_lecture_title' => 'Bilik Kuliah.',
+    'home_lecture_description' => 'Cari bilik kuliah mengikut nama, kod bilik, aras atau lokasi bangunan.',
+    'home_lab_eyebrow' => 'Ruang Amali',
+    'home_lab_title' => 'Makmal.',
+    'home_lab_description' => 'Terokai makmal komputer dan makmal khusus, maklumat peralatan serta lokasinya.',
+    'home_steps_eyebrow' => 'Direka untuk Kemudahan',
+    'home_steps_title' => 'Tiga langkah sahaja.',
+    'home_steps_description' => 'Mencari jalan di kampus tidak sepatutnya rumit.',
+    'step_search_title' => 'Cari',
+    'step_search_description' => 'Masukkan nama bilik, kod bilik atau nama makmal untuk mencari destinasi anda.',
+    'step_explore_title' => 'Terokai',
+    'step_explore_description' => 'Lihat maklumat fasiliti dan kenal pasti destinasi pada pelan aras interaktif.',
+    'step_navigate_title' => 'Navigasi',
+    'step_navigate_description' => 'Pilih lokasi permulaan dan ikuti laluan yang dicadangkan ke destinasi anda.',
+    'home_cta_title_first' => 'Destinasi seterusnya',
+    'home_cta_title_second' => 'hanya satu carian sahaja.',
+    'home_cta_description' => 'Kurangkan masa mencari dan luangkan lebih masa untuk perkara yang penting.',
+    'home_get_started' => 'Mulakan Sekarang',
+
+
+    // Facility Directory - full bilingual page
+    'directory_meta_description' => 'Cari dan terokai bilik kuliah, makmal dan fasiliti lain di FTMK, UTeM.',
+    'directory_eyebrow' => 'Terokai FTMK',
+    'directory_heading' => 'Terokai Fasiliti.',
+    'directory_intro' => 'Terokai bilik kuliah dan makmal. Cari ruang yang sesuai dengan mudah pada bila-bila masa.',
+    'directory_total_facilities' => 'Jumlah Fasiliti',
+    'directory_lecture_rooms' => 'Bilik Kuliah',
+    'directory_laboratories' => 'Makmal',
+    'directory_search_placeholder' => 'Nama bilik atau lokasi...',
+    'directory_reset_filters' => 'Set Semula Tapisan',
+    'directory_available' => 'Fasiliti Tersedia',
+    'directory_found_one' => '%d fasiliti ditemui',
+    'directory_found_many' => '%d fasiliti ditemui',
+    'directory_page_of' => 'Halaman %d daripada %d',
+    'directory_no_results_description' => 'Cuba kata kunci carian lain atau ubah tapisan anda.',
+    'directory_location_fallback' => 'Terokai fasiliti ini dan lokasinya.',
+    'directory_view_details_for' => 'Lihat butiran untuk %s',
+    'directory_pagination' => 'Halaman senarai fasiliti',
+    'directory_go_to_page' => 'Pergi ke halaman %d',
+    'directory_previous' => 'Sebelumnya',
+    'directory_next' => 'Seterusnya',
+
+
+    // Facility Details - bilingual page
+    'details_meta_description' => 'Lihat maklumat fasiliti dan lokasi aras dalam FCNFLS.',
+    'details_not_found_description' => 'Fasiliti yang anda cari tidak wujud atau mungkin telah dipadam.',
+    'details_facility_number' => 'Fasiliti',
+    'details_intro' => 'Terokai maklumat fasiliti, lokasi aras dan pilihan navigasi.',
+    'details_overview' => 'Gambaran Keseluruhan.',
+    'details_max_capacity' => 'Kapasiti Maksimum',
+    'details_located_on' => 'Terletak di',
+    'details_facility_id' => 'ID Fasiliti',
+    'details_location_heading' => 'Butiran Lokasi',
+    'details_location_unavailable' => 'Tiada maklumat lokasi tambahan tersedia untuk fasiliti ini.',
+    'details_floor_plan' => 'Pelan Lantai',
+    'details_floor_plan_alt' => 'Pelan lantai %s',
+    'details_floor_plan_for' => 'Pelan lantai untuk %s.',
+    'details_floor_plan_soon' => 'Pelan lantai akan datang.',
+    'details_floor_plan_missing' => 'Pelan lantai untuk lokasi ini belum dimuat naik.',
+    'details_ready' => 'Sedia untuk bergerak?',
+    'details_navigation_description' => 'Cari fasiliti ini pada peta kampus dan terokai lokasi arasnya.',
+    'details_view_campus_map' => 'Lihat pada Peta Kampus',
+    'details_quick_facts' => 'Maklumat Ringkas',
+    'details_category' => 'Kategori',
+
+
+    // Footer - shared across all pages
+    'footer_description' => 'Menjadikan navigasi kampus lebih mudah, pintar dan mudah diakses oleh komuniti FTMK. Temui destinasi anda dengan yakin.',
+    'footer_campus_navigation' => 'Navigasi Kampus',
+    'footer_explore' => 'Terokai',
+    'footer_quick_access' => 'Akses Pantas',
+    'footer_sign_in' => 'Log Masuk',
+    'footer_register' => 'Daftar',
+    'footer_explore_rooms' => 'Terokai Bilik',
+    'footer_faculty_name' => 'Fakulti Teknologi Maklumat dan Komunikasi',
+    'footer_rights_reserved' => 'Hak cipta terpelihara.',
+    'footer_designed_for' => 'Direka untuk komuniti FTMK.',
+
+];
