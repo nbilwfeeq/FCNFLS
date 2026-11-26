@@ -990,14 +990,51 @@ require __DIR__ . '/includes/header.php';
                     <?= e(ax('results')) ?>
                 </h2>
 
+            <div class="flex flex-wrap items-center gap-3">
+
+                <?php if (in_array(
+                    $filters['dataset'],
+                    ['search', 'registrations'],
+                    true
+                )): ?>
+
+                    <a
+                        href="<?= e(
+                            adminUrl('analytics-comparison.php')
+                            . '?'
+                            . http_build_query(array_merge(
+                                $filters,
+                                [
+                                    'lang' => $language,
+                                    'compare_mode' => 'previous'
+                                ]
+                            ))
+                        ) ?>"
+                        class="admin-btn admin-btn-primary"
+                    >
+
+                        <i data-lucide="git-compare-arrows"></i>
+
+                        <?= $language === 'ms'
+                            ? 'Bandingkan Tempoh'
+                            : 'Compare Periods' ?>
+
+                    </a>
+
+                <?php endif; ?>
+
                 <a
                     href="<?= e($exportUrl) ?>"
-                    class="admin-btn admin-btn-sm"
+                    class="admin-btn"
                 >
+
                     <i data-lucide="download"></i>
 
                     <?= e(ax('export')) ?>
+
                 </a>
+
+            </div>
 
             </div>
 

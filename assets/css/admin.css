@@ -1262,3 +1262,171 @@ html.dark .analytics-source.live {
     }
 
 }
+
+/* ==========================================
+   ADVANCED PERIOD COMPARISON
+   ========================================== */
+
+.comparison-config {
+    margin-top: 22px;
+}
+
+.comparison-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.comparison-period-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.comparison-period-box {
+    padding: 20px;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    background: var(--admin-bg);
+    min-width: 0;
+}
+
+.comparison-period-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.comparison-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.comparison-dot.current {
+    background: #FAB61A;
+}
+
+.comparison-dot.previous {
+    background: #8E8E93;
+}
+
+.comparison-date-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.comparison-date-grid>div,
+.comparison-filter-grid>div {
+    min-width: 0;
+}
+
+.comparison-readonly {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.comparison-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.comparison-chart-container {
+    position: relative;
+    height: 380px;
+    width: 100%;
+    margin-top: 24px;
+}
+
+.comparison-change.positive {
+    color: #15803D;
+}
+
+.comparison-change.negative {
+    color: #DC2626;
+}
+
+.comparison-change.neutral {
+    color: var(--admin-text);
+}
+
+.comparison-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 7px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-pill.positive {
+    background: rgba(22, 163, 74, 0.1);
+    color: #15803D;
+}
+
+.comparison-pill.negative {
+    background: rgba(220, 38, 38, 0.1);
+    color: #DC2626;
+}
+
+.comparison-pill.neutral {
+    background: var(--admin-hover);
+    color: var(--admin-muted);
+}
+
+html.dark .comparison-change.positive,
+html.dark .comparison-pill.positive {
+    color: #4ADE80;
+}
+
+html.dark .comparison-change.negative,
+html.dark .comparison-pill.negative {
+    color: #F87171;
+}
+
+.comparison-config [hidden] {
+    display: none !important;
+}
+
+/* TABLET */
+
+@media (max-width: 1280px) {
+
+    .comparison-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .comparison-period-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+
+    .comparison-filter-grid,
+    .comparison-kpi-grid,
+    .comparison-date-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .comparison-chart-container {
+        height: 300px;
+    }
+
+    .comparison-period-box {
+        padding: 16px;
+    }
+
+}
