@@ -1,0 +1,1171 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/includes/init.php';
+
+require_once __DIR__
+    . '/services/AnalyticsExplorer.php';
+
+$explorer = new AnalyticsExplorer($pdo);
+
+$adminPageTitle = at('analytics');
+
+$courses = require __DIR__
+    . '/../config/courses.php';
+
+// ==========================================
+// TRANSLATIONS
+// ==========================================
+
+$analyticsTranslations = [
+
+    'title' => [
+        'Data Analytics',
+        'Analitik Data'
+    ],
+
+    'description' => [
+        'Explore, manipulate and visualise campus data.',
+        'Teroka, manipulasi dan visualisasikan data kampus.'
+    ],
+
+    'configuration' => [
+        'Analytics Configuration',
+        'Konfigurasi Analitik'
+    ],
+
+    'dataset' => ['Dataset', 'Set Data'],
+
+    'search' => [
+        'Search Activity',
+        'Aktiviti Carian'
+    ],
+
+    'facilities' => [
+        'Facility Distribution',
+        'Taburan Fasiliti'
+    ],
+
+    'students' => [
+        'Student Distribution',
+        'Taburan Pelajar'
+    ],
+
+    'registrations' => [
+        'User Registration',
+        'Pendaftaran Pengguna'
+    ],
+
+    'start' => ['Start Date', 'Tarikh Mula'],
+    'end' => ['End Date', 'Tarikh Akhir'],
+    'group' => ['Group By', 'Kumpul Mengikut'],
+    'floor' => ['Floor', 'Aras'],
+    'category' => ['Category', 'Kategori'],
+    'block' => ['Block', 'Blok'],
+    'facility' => ['Facility', 'Fasiliti'],
+    'course' => ['Course', 'Program Pengajian'],
+    'date' => ['Date', 'Tarikh'],
+    'hour' => ['Hour', 'Jam'],
+    'role' => ['Role', 'Peranan'],
+    'status' => ['Account Status', 'Status Akaun'],
+    'result' => ['Search Result', 'Hasil Carian'],
+
+    'search_type' => [
+        'Search Type',
+        'Jenis Carian'
+    ],
+
+    'all_floors' => ['All Floors', 'Semua Aras'],
+
+    'all_categories' => [
+        'All Categories',
+        'Semua Kategori'
+    ],
+
+    'all_facilities' => [
+        'All Facilities',
+        'Semua Fasiliti'
+    ],
+
+    'all_courses' => [
+        'All Courses',
+        'Semua Program'
+    ],
+
+    'chart' => ['Chart Type', 'Jenis Carta'],
+    'bar' => ['Bar Chart', 'Carta Bar'],
+    'line' => ['Line Chart', 'Carta Garisan'],
+    'doughnut' => ['Doughnut Chart', 'Carta Donat'],
+
+    'sort' => ['Sort By', 'Susun Mengikut'],
+    'asc' => ['Lowest First', 'Terendah Dahulu'],
+    'desc' => ['Highest First', 'Tertinggi Dahulu'],
+    'label' => ['Label Order', 'Susunan Label'],
+    'limit' => ['Display Limit', 'Had Paparan'],
+    'all' => ['All Records', 'Semua Rekod'],
+
+    'generate' => [
+        'Generate Analysis',
+        'Jana Analisis'
+    ],
+
+    'reset' => ['Reset', 'Tetapkan Semula'],
+
+    'total' => [
+        'Total Records',
+        'Jumlah Rekod'
+    ],
+
+    'groups' => [
+        'Data Groups',
+        'Kumpulan Data'
+    ],
+
+    'displayed' => [
+        'Displayed Records',
+        'Rekod Dipaparkan'
+    ],
+
+    'visualization' => [
+        'Data Visualization',
+        'Visualisasi Data'
+    ],
+
+    'results' => [
+        'Analysis Results',
+        'Hasil Analisis'
+    ],
+
+    'value' => ['Total', 'Jumlah'],
+    'percentage' => ['Percentage', 'Peratusan'],
+    'export' => ['Export CSV', 'Eksport CSV'],
+
+    'live' => ['Live Database', 'Data Sebenar'],
+    'demo' => ['Demo Data', 'Data Simulasi'],
+
+    'demo_notice' => [
+        'Search records are simulated for development. No search logs are modified.',
+        'Rekod carian disimulasikan untuk pembangunan. Tiada log carian diubah.'
+    ],
+
+    'snapshot_notice' => [
+        'This dataset represents current database records. Date filters do not apply.',
+        'Set data ini mewakili rekod pangkalan data semasa. Penapis tarikh tidak digunakan.'
+    ],
+
+    'registration_notice' => [
+        'Registration analysis uses the recorded account creation date.',
+        'Analisis pendaftaran menggunakan tarikh penciptaan akaun yang direkodkan.'
+    ],
+
+    'no_records' => [
+        'No records match the selected configuration.',
+        'Tiada rekod sepadan dengan konfigurasi dipilih.'
+    ],
+
+    'invalid_date' => [
+        'Invalid date format.',
+        'Format tarikh tidak sah.'
+    ],
+
+    'invalid_range' => [
+        'Start date must not exceed end date.',
+        'Tarikh mula tidak boleh melebihi tarikh akhir.'
+    ],
+
+    'future_date' => [
+        'Future dates are not allowed.',
+        'Tarikh masa hadapan tidak dibenarkan.'
+    ],
+
+    'range_too_long' => [
+        'Select a date range of no more than 366 days.',
+        'Pilih julat tarikh tidak melebihi 366 hari.'
+    ],
+
+    'successful' => ['Successful', 'Berjaya'],
+
+    'unsuccessful' => [
+        'Unsuccessful',
+        'Tidak Berjaya'
+    ],
+
+    'unmatched' => [
+        'No Matched Facility',
+        'Tiada Fasiliti Sepadan'
+    ],
+
+    'keyword' => ['Keyword', 'Kata Kunci'],
+    'filter' => ['Filter', 'Penapis'],
+    'active' => ['Active', 'Aktif'],
+    'inactive' => ['Inactive', 'Tidak Aktif'],
+    'student' => ['Student', 'Pelajar'],
+    'admin' => ['Administrator', 'Pentadbir'],
+    'unknown' => ['Unknown', 'Tidak Diketahui'],
+
+    'percentage_note' => [
+        'Percentages are calculated against all matching records before applying the display limit.',
+        'Peratusan dikira berdasarkan semua rekod sepadan sebelum had paparan digunakan.'
+    ]
+];
+
+function ax(string $key): string
+{
+    global $analyticsTranslations, $language;
+
+    return $analyticsTranslations[$key][
+        $language === 'ms' ? 1 : 0
+    ] ?? $key;
+}
+
+// ==========================================
+// PROCESS REQUEST
+// ==========================================
+
+$error = null;
+
+try {
+
+    $filters = $explorer->normalize($_GET);
+
+} catch (InvalidArgumentException $exception) {
+
+    $error = $exception->getMessage();
+
+    $filters = $explorer->normalize([]);
+}
+
+$result = $explorer->analyze($filters);
+
+$floors = $explorer->getFloors();
+
+$facilities = $explorer->getFacilities();
+
+$categories = [
+    'lecture',
+    'lab',
+    'research_lab',
+    'studio',
+    'meeting',
+    'common_area',
+    'recreation',
+    'other'
+];
+
+// ==========================================
+// LOCALIZE RESULT LABELS
+// ==========================================
+
+function analyticsLabel(
+    string $label,
+    string $group
+): string {
+
+    if ($label === 'unmatched' ||
+        $label === 'unknown') {
+        return ax($label);
+    }
+
+    if ($group === 'floor') {
+        return at('level') . ' ' . $label;
+    }
+
+    if ($group === 'category') {
+        return at('type_' . $label);
+    }
+
+    if (in_array(
+        $group,
+        ['status', 'role', 'search_type', 'result'],
+        true
+    )) {
+        return ax($label);
+    }
+
+    return $label;
+}
+
+$chartRows = array_map(
+
+    static function (array $row) use ($filters): array {
+
+        return [
+            'label' => analyticsLabel(
+                $row['label'],
+                $filters['group']
+            ),
+
+            'value' => $row['value'],
+
+            'percentage' => $row['percentage']
+        ];
+    },
+
+    $result['rows']
+);
+
+// ==========================================
+// EXPORT CSV
+// ==========================================
+
+if (($_GET['export'] ?? '') === 'csv') {
+
+    if ($error !== null) {
+        http_response_code(400);
+        exit('Invalid analytics configuration.');
+    }
+
+    header('Content-Type: text/csv; charset=UTF-8');
+
+    header(
+        'Content-Disposition: attachment; filename="'
+        . 'fcnfls-analytics-'
+        . $filters['dataset']
+        . '-'
+        . date('Y-m-d')
+        . '.csv"'
+    );
+
+    $output = fopen('php://output', 'w');
+
+    fwrite($output, "\xEF\xBB\xBF");
+
+    // Protect CSV from spreadsheet formula injection.
+    $safeCell = static function (string $value): string {
+
+        if (preg_match('/^[\s]*[=+\-@]/u', $value)) {
+            return "'" . $value;
+        }
+
+        return $value;
+    };
+
+    fputcsv($output, [
+        'Dataset',
+        'Source',
+        'Group',
+        'Total',
+        'Percentage'
+    ]);
+
+    foreach ($chartRows as $row) {
+
+        fputcsv($output, [
+            $filters['dataset'],
+            $result['source'],
+            $safeCell($row['label']),
+            $row['value'],
+            $row['percentage']
+        ]);
+    }
+
+    fclose($output);
+
+    exit;
+}
+
+$exportParams = array_merge(
+    $filters,
+    [
+        'lang' => $language,
+        'export' => 'csv'
+    ]
+);
+
+$exportUrl = adminUrl('analytics.php')
+    . '?' . http_build_query($exportParams);
+
+require __DIR__ . '/includes/header.php';
+
+?>
+
+<!-- ======================================
+     PAGE HEADING
+======================================= -->
+
+<section class="admin-dashboard-heading">
+
+    <div>
+
+        <p class="admin-eyebrow">
+            FCNFLS · <?= e(at('insights')) ?>
+        </p>
+
+        <h1 class="admin-page-title">
+            <?= e(ax('title')) ?>
+        </h1>
+
+        <p class="admin-page-description">
+            <?= e(ax('description')) ?>
+        </p>
+
+    </div>
+
+    <a
+        href="<?= e($exportUrl) ?>"
+        class="admin-btn"
+    >
+        <i data-lucide="download"></i>
+        <?= e(ax('export')) ?>
+    </a>
+
+</section>
+
+<?php if ($error !== null): ?>
+
+    <div class="admin-alert error">
+        <?= e(ax($error)) ?>
+    </div>
+
+<?php endif; ?>
+
+<div class="admin-dev-notice">
+
+    <i data-lucide="info"></i>
+
+    <?= e(ax(match ($filters['dataset']) {
+
+        'search' => 'demo_notice',
+
+        'registrations' => 'registration_notice',
+
+        default => 'snapshot_notice'
+
+    })) ?>
+
+</div>
+
+<!-- ======================================
+     ANALYTICS WORKSPACE
+======================================= -->
+
+<section class="analytics-workspace">
+
+    <!-- CONFIGURATION PANEL -->
+
+    <aside class="admin-card analytics-config">
+
+        <div class="flex items-center gap-3 mb-6">
+
+            <i
+                data-lucide="sliders-horizontal"
+                class="h-5 w-5"
+            ></i>
+
+            <h2 class="admin-card-title">
+                <?= e(ax('configuration')) ?>
+            </h2>
+
+        </div>
+
+        <form
+            method="GET"
+            id="analytics-form"
+            action="<?= e(adminUrl('analytics.php')) ?>"
+        >
+
+            <input
+                type="hidden"
+                name="lang"
+                value="<?= e($language) ?>"
+            >
+
+            <div class="analytics-field">
+
+                <label
+                    class="admin-field-label"
+                    for="analytics-dataset"
+                >
+                    <?= e(ax('dataset')) ?>
+                </label>
+
+                <select
+                    name="dataset"
+                    id="analytics-dataset"
+                    class="admin-select w-full"
+                >
+
+                    <?php foreach (
+                        AnalyticsExplorer::DATASETS
+                        as $dataset => $groups
+                    ): ?>
+
+                        <option
+                            value="<?= e($dataset) ?>"
+                            <?= $filters['dataset'] === $dataset
+                                ? 'selected' : '' ?>
+                        >
+                            <?= e(ax($dataset)) ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+            <!-- DATE RANGE -->
+
+            <div id="analytics-date-fields">
+
+                <?php foreach (['start', 'end'] as $field): ?>
+
+                    <div class="analytics-field">
+
+                        <label
+                            class="admin-field-label"
+                            for="analytics-<?= e($field) ?>"
+                        >
+                            <?= e(ax($field)) ?>
+                        </label>
+
+                        <input
+                            type="date"
+                            name="<?= e($field) ?>"
+                            id="analytics-<?= e($field) ?>"
+                            class="admin-input"
+                            value="<?= e($filters[$field]) ?>"
+                            max="<?= e(
+                                (new DateTimeImmutable(
+                                    'today',
+                                    new DateTimeZone(
+                                        'Asia/Kuala_Lumpur'
+                                    )
+                                ))->format('Y-m-d')
+                            ) ?>"
+                        >
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </div>
+
+            <!-- GROUP BY -->
+
+            <div class="analytics-field">
+
+                <label
+                    class="admin-field-label"
+                    for="analytics-group"
+                >
+                    <?= e(ax('group')) ?>
+                </label>
+
+                <select
+                    name="group"
+                    id="analytics-group"
+                    class="admin-select w-full"
+                >
+
+                    <?php foreach (
+                        AnalyticsExplorer::DATASETS[
+                            $filters['dataset']
+                        ] as $group
+                    ): ?>
+
+                        <option
+                            value="<?= e($group) ?>"
+                            <?= $filters['group'] === $group
+                                ? 'selected' : '' ?>
+                        >
+                            <?= e(ax($group)) ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+            <!-- FACILITY FILTERS -->
+
+            <div id="analytics-facility-fields">
+
+                <div class="analytics-field">
+
+                    <label
+                        class="admin-field-label"
+                        for="analytics-floor"
+                    >
+                        <?= e(ax('floor')) ?>
+                    </label>
+
+                    <select
+                        name="floor"
+                        id="analytics-floor"
+                        class="admin-select w-full"
+                    >
+
+                        <option value="0">
+                            <?= e(ax('all_floors')) ?>
+                        </option>
+
+                        <?php foreach ($floors as $floor): ?>
+
+                            <option
+                                value="<?= (int) $floor['floor_id'] ?>"
+                                <?= $filters['floor'] ===
+                                    (int) $floor['floor_id']
+                                    ? 'selected' : '' ?>
+                            >
+                                <?= e(at('level')) ?>
+                                <?= (int) $floor['floor_no'] ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+                <div class="analytics-field">
+
+                    <label
+                        class="admin-field-label"
+                        for="analytics-category"
+                    >
+                        <?= e(ax('category')) ?>
+                    </label>
+
+                    <select
+                        name="category"
+                        id="analytics-category"
+                        class="admin-select w-full"
+                    >
+
+                        <option value="">
+                            <?= e(ax('all_categories')) ?>
+                        </option>
+
+                        <?php foreach ($categories as $category): ?>
+
+                            <option
+                                value="<?= e($category) ?>"
+                                <?= $filters['category'] === $category
+                                    ? 'selected' : '' ?>
+                            >
+                                <?= e(at('type_' . $category)) ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+                <div class="analytics-field">
+
+                    <label
+                        class="admin-field-label"
+                        for="analytics-facility"
+                    >
+                        <?= e(ax('facility')) ?>
+                    </label>
+
+                    <select
+                        name="facility"
+                        id="analytics-facility"
+                        class="admin-select w-full"
+                    >
+
+                        <option value="0">
+                            <?= e(ax('all_facilities')) ?>
+                        </option>
+
+                        <?php foreach ($facilities as $facility): ?>
+
+                            <option
+                                value="<?= (int) $facility['facility_id'] ?>"
+                                data-floor="<?= (int) $facility['floor_id'] ?>"
+                                data-category="<?= e($facility['facility_type']) ?>"
+                                <?= $filters['facility'] ===
+                                    (int) $facility['facility_id']
+                                    ? 'selected' : '' ?>
+                            >
+                                <?= e(
+                                    $language === 'ms'
+
+                                        ? (
+                                            $facility['facility_name_ms']
+                                            ?: $facility['facility_name']
+                                        )
+
+                                        : $facility['facility_name']
+                                ) ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- COURSE FILTER -->
+
+            <div
+                class="analytics-field"
+                id="analytics-course-fields"
+            >
+
+                <label
+                    class="admin-field-label"
+                    for="analytics-course"
+                >
+                    <?= e(ax('course')) ?>
+                </label>
+
+                <select
+                    name="course"
+                    id="analytics-course"
+                    class="admin-select w-full"
+                >
+
+                    <option value="">
+                        <?= e(ax('all_courses')) ?>
+                    </option>
+
+                    <?php foreach ($courses as $code => $name): ?>
+
+                        <option
+                            value="<?= e($code) ?>"
+                            <?= $filters['course'] === $code
+                                ? 'selected' : '' ?>
+                        >
+                            <?= e($code) ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+            <!-- CHART AND SORT -->
+
+            <?php
+
+            $selectFields = [
+
+                'chart' => [
+                    'bar', 'line', 'doughnut'
+                ],
+
+                'sort' => [
+                    'desc', 'asc', 'label'
+                ]
+            ];
+
+            ?>
+
+            <?php foreach ($selectFields as $key => $options): ?>
+
+                <div class="analytics-field">
+
+                    <label
+                        class="admin-field-label"
+                        for="analytics-option-<?= e($key) ?>"
+                    >
+                        <?= e(ax($key)) ?>
+                    </label>
+
+                    <select
+                        name="<?= e($key) ?>"
+                        id="analytics-option-<?= e($key) ?>"
+                        class="admin-select w-full"
+                    >
+
+                        <?php foreach ($options as $option): ?>
+
+                            <option
+                                value="<?= e($option) ?>"
+                                <?= $filters[$key] === $option
+                                    ? 'selected' : '' ?>
+                            >
+                                <?= e(ax($option)) ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+            <?php endforeach; ?>
+
+            <!-- DISPLAY LIMIT -->
+
+            <div class="analytics-field">
+
+                <label
+                    class="admin-field-label"
+                    for="analytics-limit"
+                >
+                    <?= e(ax('limit')) ?>
+                </label>
+
+                <select
+                    name="limit"
+                    id="analytics-limit"
+                    class="admin-select w-full"
+                >
+
+                    <?php foreach ([5, 10, 20, 50, 0] as $limit): ?>
+
+                        <option
+                            value="<?= $limit ?>"
+                            <?= $filters['limit'] === $limit
+                                ? 'selected' : '' ?>
+                        >
+                            <?= $limit === 0
+                                ? e(ax('all'))
+                                : 'Top ' . $limit ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+            <div class="flex flex-col gap-3 mt-6">
+
+                <button
+                    type="submit"
+                    class="admin-btn admin-btn-primary w-full"
+                >
+                    <i data-lucide="chart-no-axes-combined"></i>
+
+                    <?= e(ax('generate')) ?>
+                </button>
+
+                <a
+                    href="<?= e(
+                        adminUrl('analytics.php')
+                        . '?lang='
+                        . urlencode($language)
+                    ) ?>"
+                    class="admin-btn w-full"
+                >
+                    <i data-lucide="rotate-ccw"></i>
+
+                    <?= e(ax('reset')) ?>
+                </a>
+
+            </div>
+
+        </form>
+
+    </aside>
+
+    <!-- ==================================
+         ANALYTICS RESULTS
+    =================================== -->
+
+    <div class="analytics-results">
+
+        <!-- KPI CARDS -->
+
+        <section class="analytics-kpi-grid">
+
+            <?php
+
+            $cards = [
+
+                [
+                    'total',
+                    $result['total'],
+                    'database'
+                ],
+
+                [
+                    'groups',
+                    $result['total_groups'],
+                    'layers'
+                ],
+
+                [
+                    'displayed',
+                    $result['displayed_total'],
+                    'list-filter'
+                ]
+            ];
+
+            ?>
+
+            <?php foreach ($cards as [$key, $value, $icon]): ?>
+
+                <article class="admin-card">
+
+                    <div class="admin-stat-icon">
+
+                        <i data-lucide="<?= e($icon) ?>"></i>
+
+                    </div>
+
+                    <p class="admin-muted mt-4 text-sm">
+                        <?= e(ax($key)) ?>
+                    </p>
+
+                    <h2 class="admin-stat-value">
+                        <?= number_format($value) ?>
+                    </h2>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </section>
+
+        <!-- CHART -->
+
+        <section class="admin-card">
+
+            <div class="admin-card-header">
+
+                <div>
+
+                    <h2 class="admin-card-title">
+                        <?= e(ax($filters['dataset'])) ?>
+                    </h2>
+
+                    <p class="admin-card-description">
+
+                        <?= e(ax('group')) ?>:
+
+                        <?= e(ax($filters['group'])) ?>
+
+                    </p>
+
+                </div>
+
+                <span class="analytics-source <?= e(
+                    $result['source']
+                ) ?>">
+
+                    <?= e(ax($result['source'])) ?>
+
+                </span>
+
+            </div>
+
+            <?php if ($chartRows): ?>
+
+                <div class="analytics-chart-container">
+
+                    <canvas
+                        id="analytics-chart"
+                        role="img"
+                        aria-label="<?= e(
+                            ax($filters['dataset'])
+                        ) ?>"
+                    ></canvas>
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="admin-empty-state">
+
+                    <i data-lucide="chart-no-axes-column"></i>
+
+                    <?= e(ax('no_records')) ?>
+
+                </div>
+
+            <?php endif; ?>
+
+        </section>
+
+        <!-- DATA TABLE -->
+
+        <section class="admin-card">
+
+            <div class="admin-card-header">
+
+                <h2 class="admin-card-title">
+                    <?= e(ax('results')) ?>
+                </h2>
+
+                <a
+                    href="<?= e($exportUrl) ?>"
+                    class="admin-btn admin-btn-sm"
+                >
+                    <i data-lucide="download"></i>
+
+                    <?= e(ax('export')) ?>
+                </a>
+
+            </div>
+
+            <div class="admin-table-wrapper mt-5">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>#</th>
+
+                            <th>
+                                <?= e(ax($filters['group'])) ?>
+                            </th>
+
+                            <th>
+                                <?= e(ax('value')) ?>
+                            </th>
+
+                            <th>
+                                <?= e(ax('percentage')) ?>
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($chartRows as $index => $row): ?>
+
+                            <tr>
+
+                                <td><?= $index + 1 ?></td>
+
+                                <td>
+                                    <?= e($row['label']) ?>
+                                </td>
+
+                                <td>
+                                    <?= number_format($row['value']) ?>
+                                </td>
+
+                                <td>
+
+                                    <div class="analytics-percentage">
+
+                                        <div class="admin-progress-track">
+
+                                            <div
+                                                class="admin-progress-value"
+                                                style="width: <?= (float)
+                                                    $row['percentage'] ?>%"
+                                            ></div>
+
+                                        </div>
+
+                                        <span>
+
+                                            <?= number_format(
+                                                $row['percentage'],
+                                                1
+                                            ) ?>%
+
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                        <?php if (!$chartRows): ?>
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    <div class="admin-empty-state">
+
+                                        <?= e(ax('no_records')) ?>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endif; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="admin-field-hint mt-4">
+                <?= e(ax('percentage_note')) ?>
+            </p>
+
+        </section>
+
+    </div>
+
+</section>
+
+<!-- ======================================
+     JAVASCRIPT CONFIGURATION
+======================================= -->
+
+<?php
+
+$groupOptions = [];
+
+foreach (
+    AnalyticsExplorer::DATASETS
+    as $dataset => $groups
+) {
+
+    $groupOptions[$dataset] = [];
+
+    foreach ($groups as $group) {
+
+        $groupOptions[$dataset][] = [
+
+            'value' => $group,
+
+            'label' => ax($group)
+        ];
+    }
+}
+
+$javascriptConfig = [
+
+    'rows' => $chartRows,
+
+    'chartType' => $filters['chart'],
+
+    'groupOptions' => $groupOptions,
+
+    'valueLabel' => ax('value')
+];
+
+?>
+
+<script
+    type="application/json"
+    id="analytics-config-data"
+><?= json_encode(
+    $javascriptConfig,
+    JSON_HEX_TAG |
+    JSON_HEX_AMP |
+    JSON_HEX_APOS |
+    JSON_HEX_QUOT |
+    JSON_UNESCAPED_UNICODE |
+    JSON_INVALID_UTF8_SUBSTITUTE
+) ?></script>
+
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+    defer
+></script>
+
+<script
+    src="<?= e(adminAsset('js/admin/analytics.js')) ?>"
+    defer
+></script>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>
