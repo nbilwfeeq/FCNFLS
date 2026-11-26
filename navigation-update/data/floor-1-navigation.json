@@ -24,12 +24,32 @@
             "type": "corridor",
             "label": "Junction 2",
             "svg_id": null
+        },
+        {
+            "id": "n3",
+            "x": 764.75,
+            "y": 282.48,
+            "type": "door",
+            "label": "MAKMAL MULTIMEDIA",
+            "svg_id": null
+        },
+        {
+            "id": "n4",
+            "x": 825.24,
+            "y": 336.73,
+            "type": "door",
+            "label": "MAKMAL MULTIMEDIA 2",
+            "svg_id": null
         }
     ],
     "edges": [
         {
             "from": "n1",
             "to": "n2"
+        },
+        {
+            "from": "n3",
+            "to": "n4"
         }
     ]
 }
