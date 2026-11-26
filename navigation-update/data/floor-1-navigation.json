@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "floor": 1,
+    "coordinate_system": "svg-viewbox",
+    "viewBox": [
+        0,
+        0,
+        1140,
+        665
+    ],
+    "nodes": [
+        {
+            "id": "n1",
+            "x": 662.49,
+            "y": 180.23,
+            "type": "corridor",
+            "label": "Junction 1",
+            "svg_id": null
+        },
+        {
+            "id": "n2",
+            "x": 718.03,
+            "y": 222.86,
+            "type": "corridor",
+            "label": "Junction 2",
+            "svg_id": null
+        }
+    ],
+    "edges": [
+        {
+            "from": "n1",
+            "to": "n2"
+        }
+    ]
+}
