@@ -8,8 +8,7 @@ require_once __DIR__ . '/services/UserService.php';
 
 $service = new UserService($pdo);
 
-$courses = require __DIR__
-    . '/../config/courses.php';
+$courses = require __DIR__ . '/../config/courses.php';
 
 $adminPageTitle = at('users');
 
@@ -20,6 +19,7 @@ $adminPageTitle = at('users');
 $umTranslations = [
 
     'title' => ['User Management', 'Pengurusan Pengguna'],
+
     'description' => [
         'Manage registered users and student accounts.',
         'Urus pengguna berdaftar dan akaun pelajar.'
@@ -131,8 +131,12 @@ $umTranslations = [
         'Kata laluan mesti mengandungi sekurang-kurangnya 12 aksara dan maksimum 72 bait.'
     ],
 
-        'invalid_fullname' => ['Invalid full name.', 'Nama penuh tidak sah.'],
-        'invalid_matrix' => [
+    'invalid_fullname' => [
+        'Invalid full name.',
+        'Nama penuh tidak sah.'
+    ],
+
+    'invalid_matrix' => [
         'Please enter a valid UTeM matric number. Example: B032510053.',
         'Sila masukkan nombor matrik UTeM yang sah. Contoh: B032510053.'
     ],
@@ -146,9 +150,22 @@ $umTranslations = [
         'Please select a valid FTMK course.',
         'Sila pilih program pengajian FTMK yang sah.'
     ],
-    'duplicate_username' => ['Username already exists.', 'Nama pengguna telah wujud.'],
-    'duplicate_matrix' => ['Matric number already exists.', 'Nombor matrik telah wujud.'],
-    'duplicate_email' => ['Email already exists.', 'E-mel telah wujud.'],
+
+    'duplicate_username' => [
+        'Username already exists.',
+        'Nama pengguna telah wujud.'
+    ],
+
+    'duplicate_matrix' => [
+        'Matric number already exists.',
+        'Nombor matrik telah wujud.'
+    ],
+
+    'duplicate_email' => [
+        'Email already exists.',
+        'E-mel telah wujud.'
+    ],
+
     'select_course' => [
         'Select Course',
         'Pilih Program Pengajian'
@@ -168,7 +185,31 @@ $umTranslations = [
         'Email is automatically generated from the matric number.',
         'E-mel dijana secara automatik berdasarkan nombor matrik.'
     ],
+
+    'loading' => [
+        'Loading users...',
+        'Memuatkan pengguna...'
+    ],
+
+    'load_error' => [
+        'Unable to load users. Please try again.',
+        'Gagal memuatkan pengguna. Sila cuba lagi.'
+    ],
+
+    'previous' => [
+        'Previous page',
+        'Halaman sebelumnya'
+    ],
+
+    'next' => [
+        'Next page',
+        'Halaman seterusnya'
+    ]
 ];
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
 
 function um(string $key): string
 {
@@ -179,9 +220,12 @@ function um(string $key): string
     ] ?? $key;
 }
 
-function umQuery(string $key, string $default = ''): string
-{
-    return isset($_GET[$key]) && is_string($_GET[$key])
+function umQuery(
+    string $key,
+    string $default = ''
+): string {
+    return isset($_GET[$key])
+        && is_string($_GET[$key])
         ? $_GET[$key]
         : $default;
 }
@@ -191,6 +235,8 @@ function userUrl(array $params = []): string
     global $language;
 
     $params['lang'] = $language;
+
+    unset($params['ajax']);
 
     return adminUrl('users.php')
         . '?' . http_build_query($params);
@@ -216,6 +262,11 @@ if (!in_array(
     $action = 'list';
 }
 
+$isListAjax =
+    $_SERVER['REQUEST_METHOD'] === 'GET'
+    && $action === 'list'
+    && umQuery('ajax') === '1';
+
 $id = max(0, (int) umQuery('id', '0'));
 
 $user = null;
@@ -226,15 +277,26 @@ if (in_array($action, ['view', 'edit'], true)) {
     $user = $service->find($id);
 
     if ($user === null) {
+
         http_response_code(404);
+
         exit(e(um('not_found')));
     }
 
-    if ($action === 'edit' && $user['role'] !== 'student') {
+    if (
+        $action === 'edit'
+        && $user['role'] !== 'student'
+    ) {
+
         http_response_code(403);
+
         exit(e(um('protected')));
     }
 }
+
+// ==========================================
+// DEFAULT FORM VALUES
+// ==========================================
 
 $form = $user ?? [
     'username' => '',
@@ -255,22 +317,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $operation = $_POST['operation'] ?? '';
 
-    if ($operation === 'status' && $action === 'view') {
+    // ======================================
+    // UPDATE ACCOUNT STATUS
+    // ======================================
+
+    if (
+        $operation === 'status'
+        && $action === 'view'
+    ) {
 
         if ($user['role'] !== 'student') {
+
             http_response_code(403);
+
             exit(e(um('protected')));
         }
 
         $status = $_POST['is_active'] ?? '';
 
         if (!in_array($status, ['0', '1'], true)) {
+
             http_response_code(400);
+
             exit('Invalid status.');
         }
 
         try {
-            $service->setStatus($id, $status === '1');
+
+            $service->setStatus(
+                $id,
+                $status === '1'
+            );
 
             $_SESSION['user_flash'] = 'status_updated';
 
@@ -282,12 +359,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $exception) {
 
             error_log($exception->getMessage());
+
             $errors[] = 'save_failed';
         }
 
+    // ======================================
+    // CREATE OR UPDATE USER
+    // ======================================
+
     } elseif (
-        $operation === 'save' &&
-        in_array($action, ['create', 'edit'], true)
+        $operation === 'save'
+        && in_array(
+            $action,
+            ['create', 'edit'],
+            true
+        )
     ) {
 
         $validation = $service->validate(
@@ -305,7 +391,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'course'
         ] as $field) {
 
-            $form[$field] = isset($_POST[$field])
+            $form[$field] =
+                isset($_POST[$field])
                 && is_string($_POST[$field])
                 ? $_POST[$field]
                 : '';
@@ -314,6 +401,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
 
             try {
+
                 if ($action === 'create') {
 
                     $newId = $service->create(
@@ -345,6 +433,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } catch (Throwable $exception) {
 
                 error_log($exception->getMessage());
+
                 $errors[] = 'save_failed';
             }
         }
@@ -352,6 +441,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
 
         http_response_code(405);
+
         exit('Method not allowed.');
     }
 }
@@ -369,17 +459,118 @@ $filters = [
     'page' => umQuery('page', '1')
 ];
 
-$stats = $service->statistics();
-$result = $service->paginate($filters);
+$stats = [];
+$result = [];
 
-$flash = $_SESSION['user_flash'] ?? null;
-unset($_SESSION['user_flash']);
+if ($action === 'list') {
 
-require __DIR__ . '/includes/header.php';
+    try {
+
+        $stats = $service->statistics();
+
+        $result = $service->paginate($filters);
+
+    } catch (Throwable $exception) {
+
+        error_log($exception->getMessage());
+
+        if ($isListAjax) {
+
+            http_response_code(500);
+
+            header(
+                'Content-Type: application/json; charset=utf-8'
+            );
+
+            header('Cache-Control: no-store');
+
+            echo json_encode([
+                'success' => false,
+                'message' => um('load_error')
+            ], JSON_INVALID_UTF8_SUBSTITUTE);
+
+            exit;
+        }
+
+        throw $exception;
+    }
+}
+
+// ==========================================
+// FULL PAGE HEADER
+// ==========================================
+
+$flash = null;
+
+if (!$isListAjax) {
+
+    $flash = $_SESSION['user_flash'] ?? null;
+
+    unset($_SESSION['user_flash']);
+
+    require __DIR__ . '/includes/header.php';
+}
 
 ?>
 
-<!-- PAGE HEADING -->
+<?php if (!$isListAjax): ?>
+
+<style>
+
+#user-list-content {
+    transition: opacity .18s ease;
+}
+
+#user-list-content.is-loading {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.user-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--admin-muted);
+    font-size: 12px;
+    margin-top: 16px;
+}
+
+.user-loading[hidden],
+#user-ajax-error[hidden] {
+    display: none !important;
+}
+
+.user-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--admin-border);
+    border-top-color: #FAB61A;
+    border-radius: 50%;
+    animation: user-spin .7s linear infinite;
+}
+
+@keyframes user-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #user-list-content {
+        transition: none;
+    }
+
+    .user-spinner {
+        animation: none;
+    }
+}
+
+</style>
+
+<!-- ======================================
+     PAGE HEADING
+======================================= -->
 
 <section class="admin-dashboard-heading">
 
@@ -390,15 +581,19 @@ require __DIR__ . '/includes/header.php';
         </p>
 
         <h1 class="admin-page-title">
+
             <?= e(um(
                 $action === 'list'
                     ? 'title'
                     : ($action === 'create' ? 'add' : $action)
             )) ?>
+
         </h1>
 
         <p class="admin-page-description">
+
             <?= e(um('description')) ?>
+
         </p>
 
     </div>
@@ -406,11 +601,16 @@ require __DIR__ . '/includes/header.php';
     <?php if ($action === 'list'): ?>
 
         <a
-            href="<?= e(userUrl(['action' => 'create'])) ?>"
+            href="<?= e(userUrl([
+                'action' => 'create'
+            ])) ?>"
             class="admin-btn admin-btn-primary"
         >
+
             <i data-lucide="user-plus"></i>
+
             <?= e(um('add')) ?>
+
         </a>
 
     <?php else: ?>
@@ -419,20 +619,27 @@ require __DIR__ . '/includes/header.php';
             href="<?= e(userUrl()) ?>"
             class="admin-btn"
         >
+
             <i data-lucide="arrow-left"></i>
+
             <?= e(um('back')) ?>
+
         </a>
 
     <?php endif; ?>
 
 </section>
 
-<!-- FLASH MESSAGES -->
+<!-- ======================================
+     FLASH MESSAGES
+======================================= -->
 
 <?php if (is_string($flash)): ?>
 
     <div class="admin-alert success">
+
         <?= e(um($flash)) ?>
+
     </div>
 
 <?php endif; ?>
@@ -451,442 +658,654 @@ require __DIR__ . '/includes/header.php';
 
 <?php endif; ?>
 
+<?php endif; ?>
+
+<?php
+
+// ==========================================
+// AJAX OUTPUT BUFFER
+// ==========================================
+
+if ($isListAjax) {
+
+    ob_start();
+}
+
+?>
 
 <?php if ($action === 'list'): ?>
 
-<!-- ======================================
-     STATISTICS
-======================================= -->
+<div
+    id="user-list-content"
+    aria-busy="false"
+>
 
-<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <!-- ======================================
+         STATISTICS
+    ======================================= -->
 
-    <?php
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
 
-    $cards = [
-        ['total', 'users'],
-        ['students', 'graduation-cap'],
-        ['admins', 'shield-check'],
-        ['active', 'user-check'],
-        ['inactive', 'user-x']
-    ];
+        <?php
 
-    ?>
+        $cards = [
+            ['total', 'users'],
+            ['students', 'graduation-cap'],
+            ['admins', 'shield-check'],
+            ['active', 'user-check'],
+            ['inactive', 'user-x']
+        ];
 
-    <?php foreach ($cards as [$key, $icon]): ?>
+        ?>
 
-        <article class="admin-card">
+        <?php foreach ($cards as [$key, $icon]): ?>
 
-            <div class="admin-stat-icon">
-                <i data-lucide="<?= e($icon) ?>"></i>
-            </div>
+            <article class="admin-card">
 
-            <p class="admin-muted mt-4 text-sm">
-                <?= e(um($key)) ?>
-            </p>
+                <div class="admin-stat-icon">
 
-            <h2 class="admin-stat-value">
-                <?= number_format((int) $stats[$key]) ?>
-            </h2>
+                    <i data-lucide="<?= e($icon) ?>"></i>
 
-        </article>
+                </div>
 
-    <?php endforeach; ?>
+                <p class="admin-muted mt-4 text-sm">
 
-</section>
+                    <?= e(um($key)) ?>
 
-<!-- ======================================
-     SEARCH & FILTERS
-======================================= -->
+                </p>
 
-<section class="admin-card mt-6">
+                <h2 class="admin-stat-value">
 
-    <form
-        method="GET"
-        action="<?= e(adminUrl('users.php')) ?>"
-    >
+                    <?= number_format((int) $stats[$key]) ?>
 
-        <input
-            type="hidden"
-            name="lang"
-            value="<?= e($language) ?>"
+                </h2>
+
+            </article>
+
+        <?php endforeach; ?>
+
+    </section>
+
+    <!-- ======================================
+         SEARCH & FILTERS
+    ======================================= -->
+
+    <section class="admin-card mt-6">
+
+        <form
+            method="GET"
+            action="<?= e(adminUrl('users.php')) ?>"
+            id="user-filter-form"
         >
 
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-
             <input
-                type="search"
-                name="q"
-                class="admin-input"
-                value="<?= e($filters['q']) ?>"
-                placeholder="<?= e(um('search')) ?>"
-                aria-label="<?= e(um('search')) ?>"
+                type="hidden"
+                name="lang"
+                value="<?= e($language) ?>"
             >
 
-            <select
-                name="role"
-                class="admin-select w-full"
-                aria-label="<?= e(um('role')) ?>"
-            >
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 
-                <option value="">
-                    <?= e(um('all_roles')) ?>
-                </option>
+                <!-- SEARCH -->
 
-                <?php foreach (['student', 'admin'] as $role): ?>
+                <input
+                    type="search"
+                    name="q"
+                    class="admin-input"
+                    value="<?= e($filters['q']) ?>"
+                    placeholder="<?= e(um('search')) ?>"
+                    aria-label="<?= e(um('search')) ?>"
+                >
 
-                    <option
-                        value="<?= e($role) ?>"
-                        <?= $filters['role'] === $role
-                            ? 'selected' : '' ?>
-                    >
-                        <?= e(um($role)) ?>
+                <!-- ROLE FILTER -->
+
+                <select
+                    name="role"
+                    class="admin-select w-full"
+                    aria-label="<?= e(um('role')) ?>"
+                >
+
+                    <option value="">
+
+                        <?= e(um('all_roles')) ?>
+
                     </option>
 
-                <?php endforeach; ?>
-
-            </select>
-
-            <select
-                name="status"
-                class="admin-select w-full"
-                aria-label="<?= e(um('status')) ?>"
-            >
-
-                <option value="">
-                    <?= e(um('all_status')) ?>
-                </option>
-
-                <option
-                    value="1"
-                    <?= $filters['status'] === '1'
-                        ? 'selected' : '' ?>
-                >
-                    <?= e(um('active')) ?>
-                </option>
-
-                <option
-                    value="0"
-                    <?= $filters['status'] === '0'
-                        ? 'selected' : '' ?>
-                >
-                    <?= e(um('inactive')) ?>
-                </option>
-
-            </select>
-
-        </div>
-
-        <div class="admin-filter-actions">
-
-            <div class="flex flex-wrap gap-3">
-
-                <select
-                    name="sort"
-                    class="admin-select"
-                    aria-label="<?= e(um('sort')) ?>"
-                >
-
                     <?php foreach ([
-                        'newest',
-                        'id_asc',
-                        'id_desc',
-                        'name_asc',
-                        'name_desc'
-                    ] as $sort): ?>
+                        'student',
+                        'admin'
+                    ] as $role): ?>
 
                         <option
-                            value="<?= e($sort) ?>"
-                            <?= $filters['sort'] === $sort
+                            value="<?= e($role) ?>"
+                            <?= $filters['role'] === $role
                                 ? 'selected' : '' ?>
                         >
-                            <?= e(um($sort)) ?>
+
+                            <?= e(um($role)) ?>
+
                         </option>
 
                     <?php endforeach; ?>
 
                 </select>
 
+                <!-- STATUS FILTER -->
+
                 <select
-                    name="per_page"
-                    class="admin-select"
-                    aria-label="<?= e(um('rows')) ?>"
+                    name="status"
+                    class="admin-select w-full"
+                    aria-label="<?= e(um('status')) ?>"
                 >
 
-                    <?php foreach ([10, 25, 50] as $size): ?>
+                    <option value="">
 
-                        <option
-                            value="<?= $size ?>"
-                            <?= $result['per_page'] === $size
-                                ? 'selected' : '' ?>
-                        >
-                            <?= $size ?> · <?= e(um('rows')) ?>
-                        </option>
+                        <?= e(um('all_status')) ?>
 
-                    <?php endforeach; ?>
+                    </option>
+
+                    <option
+                        value="1"
+                        <?= $filters['status'] === '1'
+                            ? 'selected' : '' ?>
+                    >
+
+                        <?= e(um('active')) ?>
+
+                    </option>
+
+                    <option
+                        value="0"
+                        <?= $filters['status'] === '0'
+                            ? 'selected' : '' ?>
+                    >
+
+                        <?= e(um('inactive')) ?>
+
+                    </option>
 
                 </select>
 
             </div>
 
-            <div class="flex flex-wrap gap-2">
+            <div class="admin-filter-actions">
 
-                <a
-                    href="<?= e(userUrl()) ?>"
-                    class="admin-btn"
-                >
-                    <i data-lucide="rotate-ccw"></i>
-                    <?= e(um('reset')) ?>
-                </a>
+                <div class="flex flex-wrap gap-3">
 
-                <button
-                    type="submit"
-                    class="admin-btn admin-btn-primary"
-                >
-                    <i data-lucide="list-filter"></i>
-                    <?= e(um('apply')) ?>
-                </button>
+                    <!-- SORTING -->
+
+                    <select
+                        name="sort"
+                        class="admin-select"
+                        aria-label="<?= e(um('sort')) ?>"
+                    >
+
+                        <?php foreach ([
+                            'newest',
+                            'id_asc',
+                            'id_desc',
+                            'name_asc',
+                            'name_desc'
+                        ] as $sort): ?>
+
+                            <option
+                                value="<?= e($sort) ?>"
+                                <?= $filters['sort'] === $sort
+                                    ? 'selected' : '' ?>
+                            >
+
+                                <?= e(um($sort)) ?>
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                    <!-- ROWS PER PAGE -->
+
+                    <select
+                        name="per_page"
+                        class="admin-select"
+                        aria-label="<?= e(um('rows')) ?>"
+                    >
+
+                        <?php foreach ([
+                            10,
+                            25,
+                            50
+                        ] as $size): ?>
+
+                            <option
+                                value="<?= $size ?>"
+                                <?= (int) $result['per_page'] === $size
+                                    ? 'selected' : '' ?>
+                            >
+
+                                <?= $size ?>
+
+                                · <?= e(um('rows')) ?>
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
+                <!-- FILTER ACTIONS -->
+
+                <div class="flex flex-wrap gap-2">
+
+                    <a
+                        href="<?= e(userUrl()) ?>"
+                        class="admin-btn"
+                        data-user-ajax
+                    >
+
+                        <i data-lucide="rotate-ccw"></i>
+
+                        <?= e(um('reset')) ?>
+
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="admin-btn admin-btn-primary"
+                    >
+
+                        <i data-lucide="list-filter"></i>
+
+                        <?= e(um('apply')) ?>
+
+                    </button>
+
+                </div>
 
             </div>
 
+        </form>
+
+        <!-- ======================================
+             LOADING INDICATOR
+        ======================================= -->
+
+        <div
+            class="user-loading"
+            role="status"
+            hidden
+        >
+
+            <span class="user-spinner"></span>
+
+            <?= e(um('loading')) ?>
+
         </div>
 
-    </form>
+        <!-- AJAX ERROR MESSAGE -->
 
-    <!-- USER TABLE -->
+        <div
+            id="user-ajax-error"
+            class="admin-alert error mt-4"
+            role="alert"
+            hidden
+        ></div>
 
-    <div class="admin-table-wrapper mt-6">
+        <!-- ======================================
+             USER TABLE
+        ======================================= -->
 
-        <table class="admin-table">
+        <div class="admin-table-wrapper mt-6">
 
-            <thead>
+            <table class="admin-table">
 
-                <tr>
-
-                    <?php foreach ([
-                        'id',
-                        'username',
-                        'matrix_no',
-                        'email',
-                        'role',
-                        'status',
-                        'actions'
-                    ] as $column): ?>
-
-                        <th><?= e(um($column)) ?></th>
-
-                    <?php endforeach; ?>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <?php foreach ($result['records'] as $row): ?>
+                <thead>
 
                     <tr>
 
-                        <td>
-                            #<?= (int) $row['user_id'] ?>
-                        </td>
+                        <?php foreach ([
+                            'id',
+                            'username',
+                            'matrix_no',
+                            'email',
+                            'role',
+                            'status',
+                            'actions'
+                        ] as $column): ?>
 
-                        <td>
+                            <th>
 
-                            <div class="flex items-center gap-3">
+                                <?= e(um($column)) ?>
 
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FAB61A]/20 font-semibold text-[#A36B00] dark:text-[#FAB61A]">
+                            </th>
 
-                                    <?= e(mb_strtoupper(
-                                        mb_substr(
-                                            $row['username'],
-                                            0,
-                                            1
-                                        )
-                                    )) ?>
+                        <?php endforeach; ?>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <?php foreach (
+                        $result['records'] as $row
+                    ): ?>
+
+                        <tr>
+
+                            <!-- USER ID -->
+
+                            <td>
+
+                                #<?= (int) $row['user_id'] ?>
+
+                            </td>
+
+                            <!-- USERNAME & AVATAR -->
+
+                            <td>
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FAB61A]/20 font-semibold text-[#A36B00] dark:text-[#FAB61A]">
+
+                                        <?= e(mb_strtoupper(
+                                            mb_substr(
+                                                $row['username'],
+                                                0,
+                                                1
+                                            )
+                                        )) ?>
+
+                                    </div>
+
+                                    <div>
+
+                                        <div class="admin-facility-name">
+
+                                            <?= e($row['username']) ?>
+
+                                        </div>
+
+                                        <div class="admin-facility-subtitle">
+
+                                            <?= e(
+                                                $row['fullname'] ?? ''
+                                            ) ?>
+
+                                        </div>
+
+                                    </div>
 
                                 </div>
 
-                                <div>
+                            </td>
 
-                                    <div class="admin-facility-name">
-                                        <?= e($row['username']) ?>
-                                    </div>
+                            <!-- MATRIC NUMBER -->
 
-                                    <div class="admin-facility-subtitle">
-                                        <?= e($row['fullname'] ?? '') ?>
-                                    </div>
+                            <td>
 
-                                </div>
+                                <?= e(
+                                    $row['matrix_no'] ?? '—'
+                                ) ?>
 
-                            </div>
+                            </td>
 
-                        </td>
+                            <!-- EMAIL -->
 
-                        <td>
-                            <?= e($row['matrix_no'] ?? '—') ?>
-                        </td>
+                            <td>
 
-                        <td>
-                            <?= e($row['email'] ?? '—') ?>
-                        </td>
+                                <?= e(
+                                    $row['email'] ?? '—'
+                                ) ?>
 
-                        <td>
+                            </td>
 
-                            <span class="admin-category-tag">
-                                <?= e(um($row['role'])) ?>
-                            </span>
+                            <!-- ROLE -->
 
-                        </td>
+                            <td>
 
-                        <td>
+                                <span class="admin-category-tag">
 
-                            <?php if ((int) $row['is_active'] === 1): ?>
-
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-400">
-
-                                    <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-
-                                    <?= e(um('active')) ?>
+                                    <?= e(um($row['role'])) ?>
 
                                 </span>
 
-                            <?php else: ?>
+                            </td>
 
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-700 dark:text-red-400">
+                            <!-- ACCOUNT STATUS -->
 
-                                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                            <td>
 
-                                    <?= e(um('inactive')) ?>
+                                <?php if (
+                                    (int) $row['is_active'] === 1
+                                ): ?>
 
-                                </span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-400">
 
-                            <?php endif; ?>
+                                        <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
 
-                        </td>
+                                        <?= e(um('active')) ?>
 
-                        <td>
+                                    </span>
 
-                            <div class="admin-table-actions">
+                                <?php else: ?>
 
-                                <a
-                                    class="admin-btn admin-btn-sm"
-                                    href="<?= e(userUrl([
-                                        'action' => 'view',
-                                        'id' => $row['user_id']
-                                    ])) ?>"
-                                    title="<?= e(um('view')) ?>"
-                                    aria-label="<?= e(um('view')) ?>"
-                                >
-                                    <i data-lucide="eye"></i>
-                                </a>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-700 dark:text-red-400">
 
-                                <?php if ($row['role'] === 'student'): ?>
+                                        <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+
+                                        <?= e(um('inactive')) ?>
+
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </td>
+
+                            <!-- ACTIONS -->
+
+                            <td>
+
+                                <div class="admin-table-actions">
+
+                                    <!-- VIEW USER -->
 
                                     <a
                                         class="admin-btn admin-btn-sm"
                                         href="<?= e(userUrl([
-                                            'action' => 'edit',
+                                            'action' => 'view',
                                             'id' => $row['user_id']
                                         ])) ?>"
-                                        title="<?= e(um('edit')) ?>"
-                                        aria-label="<?= e(um('edit')) ?>"
+                                        title="<?= e(um('view')) ?>"
+                                        aria-label="<?= e(um('view')) ?>"
                                     >
-                                        <i data-lucide="pencil"></i>
+
+                                        <i data-lucide="eye"></i>
+
                                     </a>
 
-                                <?php else: ?>
+                                    <?php if (
+                                        $row['role'] === 'student'
+                                    ): ?>
 
-                                    <button
-                                        class="admin-btn admin-btn-sm"
-                                        disabled
-                                        title="<?= e(um('protected')) ?>"
-                                    >
-                                        <i data-lucide="lock"></i>
-                                    </button>
+                                        <!-- EDIT STUDENT -->
 
-                                <?php endif; ?>
+                                        <a
+                                            class="admin-btn admin-btn-sm"
+                                            href="<?= e(userUrl([
+                                                'action' => 'edit',
+                                                'id' => $row['user_id']
+                                            ])) ?>"
+                                            title="<?= e(um('edit')) ?>"
+                                            aria-label="<?= e(um('edit')) ?>"
+                                        >
 
-                            </div>
+                                            <i data-lucide="pencil"></i>
 
-                        </td>
+                                        </a>
 
-                    </tr>
+                                    <?php else: ?>
 
-                <?php endforeach; ?>
+                                        <!-- PROTECTED ADMIN -->
 
-                <?php if (!$result['records']): ?>
+                                        <button
+                                            type="button"
+                                            class="admin-btn admin-btn-sm"
+                                            disabled
+                                            title="<?= e(um('protected')) ?>"
+                                            aria-label="<?= e(um('protected')) ?>"
+                                        >
 
-                    <tr>
+                                            <i data-lucide="lock"></i>
 
-                        <td colspan="7">
+                                        </button>
 
-                            <div class="admin-empty-state">
+                                    <?php endif; ?>
 
-                                <i data-lucide="users"></i>
+                                </div>
 
-                                <?= e(um('no_records')) ?>
+                            </td>
 
-                            </div>
+                        </tr>
 
-                        </td>
+                    <?php endforeach; ?>
 
-                    </tr>
+                    <!-- EMPTY STATE -->
 
-                <?php endif; ?>
+                    <?php if (!$result['records']): ?>
 
-            </tbody>
+                        <tr>
 
-        </table>
+                            <td colspan="7">
 
-    </div>
+                                <div class="admin-empty-state">
 
-    <!-- PAGINATION -->
+                                    <i data-lucide="users"></i>
 
-    <div class="admin-pagination">
+                                    <?= e(um('no_records')) ?>
 
-        <p class="admin-muted text-xs">
+                                </div>
 
-            <?= e(sprintf(
-                um('showing'),
-                $result['from'],
-                $result['to'],
-                $result['total']
-            )) ?>
+                            </td>
 
-        </p>
+                        </tr>
 
-        <div class="admin-page-links">
+                    <?php endif; ?>
 
-            <?php for (
-                $page = 1;
-                $page <= $result['total_pages'];
-                $page++
-            ): ?>
+                </tbody>
 
-                <a
-                    class="admin-page-link <?= $page ===
-                        $result['page'] ? 'active' : '' ?>"
-                    href="<?= e(userUrl(array_merge(
-                        $filters,
-                        ['page' => $page]
-                    ))) ?>"
-                    <?= $page === $result['page']
-                        ? 'aria-current="page"' : '' ?>
-                >
-                    <?= $page ?>
-                </a>
-
-            <?php endfor; ?>
+            </table>
 
         </div>
 
-    </div>
+        <!-- ======================================
+             PAGINATION
+        ======================================= -->
 
-</section>
+        <div class="admin-pagination">
 
+            <p class="admin-muted text-xs">
+
+                <?= e(sprintf(
+                    um('showing'),
+                    $result['from'],
+                    $result['to'],
+                    $result['total']
+                )) ?>
+
+            </p>
+
+            <div class="admin-page-links">
+
+                <!-- PREVIOUS PAGE -->
+
+                <?php if (
+                    (int) $result['page'] > 1
+                ): ?>
+
+                    <a
+                        class="admin-page-link"
+                        href="<?= e(userUrl(array_merge(
+                            $filters,
+                            [
+                                'page' => (int) $result['page'] - 1
+                            ]
+                        ))) ?>"
+                        aria-label="<?= e(um('previous')) ?>"
+                        data-user-ajax
+                    >
+
+                        &lsaquo;
+
+                    </a>
+
+                <?php endif; ?>
+
+                <!-- PAGE NUMBERS -->
+
+                <?php for (
+                    $page = 1;
+                    $page <= $result['total_pages'];
+                    $page++
+                ): ?>
+
+                    <a
+                        class="admin-page-link <?= $page ===
+                            (int) $result['page']
+                            ? 'active' : '' ?>"
+                        href="<?= e(userUrl(array_merge(
+                            $filters,
+                            ['page' => $page]
+                        ))) ?>"
+                        <?= $page === (int) $result['page']
+                            ? 'aria-current="page"' : '' ?>
+                        data-user-ajax
+                    >
+
+                        <?= $page ?>
+
+                    </a>
+
+                <?php endfor; ?>
+
+                <!-- NEXT PAGE -->
+
+                <?php if (
+                    (int) $result['page']
+                    < (int) $result['total_pages']
+                ): ?>
+
+                    <a
+                        class="admin-page-link"
+                        href="<?= e(userUrl(array_merge(
+                            $filters,
+                            [
+                                'page' => (int) $result['page'] + 1
+                            ]
+                        ))) ?>"
+                        aria-label="<?= e(um('next')) ?>"
+                        data-user-ajax
+                    >
+
+                        &rsaquo;
+
+                    </a>
+
+                <?php endif; ?>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
 
 <?php elseif (
-    $action === 'create' || $action === 'edit'
+    $action === 'create'
+    || $action === 'edit'
 ): ?>
 
 <!-- ======================================
@@ -925,6 +1344,8 @@ require __DIR__ . '/includes/header.php';
 
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 
+            <!-- USERNAME & FULL NAME -->
+
             <?php
 
             $fields = [
@@ -934,7 +1355,9 @@ require __DIR__ . '/includes/header.php';
 
             ?>
 
-            <?php foreach ($fields as [$key, $type, $max]): ?>
+            <?php foreach (
+                $fields as [$key, $type, $max]
+            ): ?>
 
                 <div>
 
@@ -942,7 +1365,9 @@ require __DIR__ . '/includes/header.php';
                         class="admin-field-label"
                         for="<?= e($key) ?>"
                     >
+
                         <?= e(um($key)) ?> *
+
                     </label>
 
                     <input
@@ -951,14 +1376,15 @@ require __DIR__ . '/includes/header.php';
                         name="<?= e($key) ?>"
                         class="admin-input"
                         maxlength="<?= $max ?>"
-                        value="<?= e((string) ($form[$key] ?? '')) ?>"
+                        value="<?= e((string) (
+                            $form[$key] ?? ''
+                        )) ?>"
                         required
                     >
 
                 </div>
 
             <?php endforeach; ?>
-
 
             <!-- MATRIC NUMBER -->
 
@@ -968,7 +1394,9 @@ require __DIR__ . '/includes/header.php';
                     class="admin-field-label"
                     for="matrix_no"
                 >
+
                     <?= e(um('matrix_no')) ?> *
+
                 </label>
 
                 <input
@@ -980,17 +1408,20 @@ require __DIR__ . '/includes/header.php';
                     minlength="10"
                     pattern="[Bb][0-9]{9}"
                     placeholder="B032510053"
-                    value="<?= e((string) ($form['matrix_no'] ?? '')) ?>"
+                    value="<?= e((string) (
+                        $form['matrix_no'] ?? ''
+                    )) ?>"
                     autocomplete="off"
                     required
                 >
 
                 <p class="admin-field-hint">
+
                     <?= e(um('matrix_hint')) ?>
+
                 </p>
 
             </div>
-
 
             <!-- AUTO-GENERATED STUDENT EMAIL -->
 
@@ -1000,7 +1431,9 @@ require __DIR__ . '/includes/header.php';
                     class="admin-field-label"
                     for="email"
                 >
+
                     <?= e(um('student_email')) ?> *
+
                 </label>
 
                 <div class="relative">
@@ -1010,7 +1443,9 @@ require __DIR__ . '/includes/header.php';
                         id="email"
                         name="email"
                         class="admin-input cursor-not-allowed pr-10 opacity-75"
-                        value="<?= e((string) ($form['email'] ?? '')) ?>"
+                        value="<?= e((string) (
+                            $form['email'] ?? ''
+                        )) ?>"
                         placeholder="@student.utem.edu.my"
                         readonly
                     >
@@ -1023,11 +1458,12 @@ require __DIR__ . '/includes/header.php';
                 </div>
 
                 <p class="admin-field-hint">
+
                     <?= e(um('student_email_hint')) ?>
+
                 </p>
 
             </div>
-
 
             <!-- FTMK COURSE SELECTION -->
 
@@ -1037,7 +1473,9 @@ require __DIR__ . '/includes/header.php';
                     class="admin-field-label"
                     for="course"
                 >
+
                     <?= e(um('course')) ?> *
+
                 </label>
 
                 <select
@@ -1048,16 +1486,19 @@ require __DIR__ . '/includes/header.php';
                 >
 
                     <option value="">
+
                         <?= e(um('select_course')) ?>
+
                     </option>
 
-                    <?php foreach ($courses as $code => $name): ?>
+                    <?php foreach (
+                        $courses as $code => $name
+                    ): ?>
 
                         <option
                             value="<?= e($code) ?>"
                             <?= ($form['course'] ?? '') === $code
-                                ? 'selected'
-                                : '' ?>
+                                ? 'selected' : '' ?>
                         >
 
                             <?= e($code . ' — ' . $name) ?>
@@ -1074,8 +1515,13 @@ require __DIR__ . '/includes/header.php';
 
             <div>
 
-                <label class="admin-field-label" for="role">
+                <label
+                    class="admin-field-label"
+                    for="role"
+                >
+
                     <?= e(um('role')) ?>
+
                 </label>
 
                 <input
@@ -1096,8 +1542,11 @@ require __DIR__ . '/includes/header.php';
                     class="admin-field-label"
                     for="password"
                 >
+
                     <?= e(um('password')) ?>
+
                     <?= $action === 'create' ? '*' : '' ?>
+
                 </label>
 
                 <input
@@ -1108,17 +1557,22 @@ require __DIR__ . '/includes/header.php';
                     minlength="12"
                     maxlength="72"
                     autocomplete="new-password"
-                    <?= $action === 'create' ? 'required' : '' ?>
+                    <?= $action === 'create'
+                        ? 'required' : '' ?>
                 >
 
                 <p class="admin-field-hint">
+
                     <?= e(um('password_hint')) ?>
+
                 </p>
 
                 <?php if ($action === 'edit'): ?>
 
                     <p class="admin-field-hint">
+
                         <?= e(um('password_edit_hint')) ?>
+
                     </p>
 
                 <?php endif; ?>
@@ -1127,21 +1581,28 @@ require __DIR__ . '/includes/header.php';
 
         </div>
 
+        <!-- FORM ACTIONS -->
+
         <div class="mt-8 flex flex-wrap justify-end gap-3">
 
             <a
                 href="<?= e(userUrl()) ?>"
                 class="admin-btn"
             >
+
                 <?= e(um('cancel')) ?>
+
             </a>
 
             <button
                 type="submit"
                 class="admin-btn admin-btn-primary"
             >
+
                 <i data-lucide="save"></i>
+
                 <?= e(um('save')) ?>
+
             </button>
 
         </div>
@@ -1149,7 +1610,6 @@ require __DIR__ . '/includes/header.php';
     </form>
 
 </section>
-
 
 <?php elseif ($action === 'view'): ?>
 
@@ -1163,10 +1623,16 @@ require __DIR__ . '/includes/header.php';
 
         <div class="flex items-center gap-4">
 
+            <!-- USER AVATAR -->
+
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#FAB61A]/20 text-2xl font-bold text-[#A36B00] dark:text-[#FAB61A]">
 
                 <?= e(mb_strtoupper(
-                    mb_substr($user['username'], 0, 1)
+                    mb_substr(
+                        $user['username'],
+                        0,
+                        1
+                    )
                 )) ?>
 
             </div>
@@ -1185,6 +1651,7 @@ require __DIR__ . '/includes/header.php';
                 <p class="admin-card-description">
 
                     <?= e(um('id')) ?>
+
                     #<?= (int) $user['user_id'] ?>
 
                 </p>
@@ -1192,6 +1659,8 @@ require __DIR__ . '/includes/header.php';
             </div>
 
         </div>
+
+        <!-- EDIT USER -->
 
         <?php if ($user['role'] === 'student'): ?>
 
@@ -1202,47 +1671,70 @@ require __DIR__ . '/includes/header.php';
                     'id' => $id
                 ])) ?>"
             >
+
                 <i data-lucide="pencil"></i>
+
                 <?= e(um('edit')) ?>
+
             </a>
 
         <?php endif; ?>
 
     </div>
 
+    <!-- USER INFORMATION -->
+
     <div class="admin-detail-grid mt-8">
 
         <?php
 
         $details = [
+
             'username' => $user['username'],
+
             'fullname' => $user['fullname'],
+
             'matrix_no' => $user['matrix_no'],
+
             'email' => $user['email'],
-            'course' => isset($courses[$user['course'] ?? ''])
-            ? $user['course'] . ' — ' . $courses[$user['course']]
-            : ($user['course'] ?? '—'),
+
+            'course' => isset(
+                $courses[$user['course'] ?? '']
+            )
+                ? $user['course']
+                    . ' — '
+                    . $courses[$user['course']]
+                : ($user['course'] ?? '—'),
+
             'role' => um($user['role']),
+
             'status' => um(
                 (int) $user['is_active'] === 1
                     ? 'active'
                     : 'inactive'
             ),
+
             'created_at' => $user['created_at']
         ];
 
         ?>
 
-        <?php foreach ($details as $label => $value): ?>
+        <?php foreach (
+            $details as $label => $value
+        ): ?>
 
             <div>
 
                 <p class="admin-detail-label">
+
                     <?= e(um($label)) ?>
+
                 </p>
 
                 <p class="admin-detail-value">
+
                     <?= e((string) ($value ?? '—')) ?>
+
                 </p>
 
             </div>
@@ -1253,7 +1745,9 @@ require __DIR__ . '/includes/header.php';
 
 </section>
 
-<!-- ACCOUNT STATUS -->
+<!-- ======================================
+     ACCOUNT STATUS
+======================================= -->
 
 <?php if ($user['role'] === 'student'): ?>
 
@@ -1264,18 +1758,26 @@ require __DIR__ . '/includes/header.php';
             <div>
 
                 <h2 class="text-lg font-semibold">
+
                     <?= e(um('status')) ?>
+
                 </h2>
 
                 <p class="admin-card-description mt-2">
+
                     <?= e(um('status_notice')) ?>
+
                 </p>
 
             </div>
 
         </div>
 
-        <?php $isActive = (int) $user['is_active'] === 1; ?>
+        <?php
+
+        $isActive = (int) $user['is_active'] === 1;
+
+        ?>
 
         <form
             method="POST"
@@ -1331,6 +1833,8 @@ require __DIR__ . '/includes/header.php';
 
 <?php else: ?>
 
+    <!-- PROTECTED ADMIN NOTICE -->
+
     <div class="admin-dev-notice mt-6">
 
         <i data-lucide="shield-check"></i>
@@ -1342,6 +1846,480 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <?php endif; ?>
+
+<?php
+
+// ==========================================
+// AJAX JSON RESPONSE
+// ==========================================
+
+if ($isListAjax) {
+
+    $html = ob_get_clean();
+
+    header(
+        'Content-Type: application/json; charset=utf-8'
+    );
+
+    header('Cache-Control: no-store');
+
+    echo json_encode([
+        'success' => true,
+        'html' => $html
+    ], JSON_INVALID_UTF8_SUBSTITUTE);
+
+    exit;
+}
+
+?>
+
+<?php if ($action === 'list'): ?>
+
+<!-- ======================================
+     USER MANAGEMENT AJAX
+======================================= -->
+
+<script>
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    let activeRequest = null;
+
+    const translations = <?= json_encode([
+        'loadError' => um('load_error')
+    ], JSON_HEX_TAG
+        | JSON_HEX_AMP
+        | JSON_HEX_APOS
+        | JSON_HEX_QUOT
+        | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+
+    // ======================================
+    // GET CURRENT USER LIST
+    // ======================================
+
+    function getContent() {
+
+        return document.getElementById(
+            'user-list-content'
+        );
+    }
+
+    // ======================================
+    // REFRESH LUCIDE ICONS
+    // ======================================
+
+    function refreshIcons() {
+
+        if (
+            window.lucide &&
+            typeof window.lucide.createIcons === 'function'
+        ) {
+
+            try {
+
+                window.lucide.createIcons();
+
+            } catch (error) {
+
+                console.warn(
+                    'Lucide error:',
+                    error
+                );
+            }
+        }
+    }
+
+    // ======================================
+    // LOADING STATE
+    // ======================================
+
+    function setLoading(loading) {
+
+        const content = getContent();
+
+        if (!content) {
+            return;
+        }
+
+        content.classList.toggle(
+            'is-loading',
+            loading
+        );
+
+        content.setAttribute(
+            'aria-busy',
+            loading ? 'true' : 'false'
+        );
+
+        const indicator = content.querySelector(
+            '.user-loading'
+        );
+
+        const submitButton = content.querySelector(
+            '#user-filter-form button[type="submit"]'
+        );
+
+        if (indicator) {
+
+            indicator.hidden = !loading;
+        }
+
+        if (submitButton) {
+
+            submitButton.disabled = loading;
+        }
+    }
+
+    // ======================================
+    // ERROR HANDLING
+    // ======================================
+
+    function showError(message) {
+
+        const errorBox = document.getElementById(
+            'user-ajax-error'
+        );
+
+        if (!errorBox) {
+            return;
+        }
+
+        errorBox.textContent = message;
+
+        errorBox.hidden = false;
+    }
+
+    function hideError() {
+
+        const errorBox = document.getElementById(
+            'user-ajax-error'
+        );
+
+        if (!errorBox) {
+            return;
+        }
+
+        errorBox.textContent = '';
+
+        errorBox.hidden = true;
+    }
+
+    // ======================================
+    // LOAD USERS WITHOUT PAGE RELOAD
+    // ======================================
+
+    async function loadUsers(
+        url,
+        updateHistory = true
+    ) {
+
+        const currentContent = getContent();
+
+        if (!currentContent) {
+            return;
+        }
+
+        // Cancel previous unfinished request.
+
+        if (activeRequest) {
+
+            activeRequest.abort();
+        }
+
+        const controller = new AbortController();
+
+        activeRequest = controller;
+
+        // Normal browser URL.
+
+        const displayUrl = new URL(
+            url,
+            window.location.href
+        );
+
+        displayUrl.searchParams.delete('ajax');
+
+        // AJAX request URL.
+
+        const requestUrl = new URL(
+            displayUrl.toString()
+        );
+
+        requestUrl.searchParams.set(
+            'ajax',
+            '1'
+        );
+
+        hideError();
+
+        setLoading(true);
+
+        try {
+
+            const response = await fetch(
+                requestUrl.toString(),
+                {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                }
+            );
+
+            const responseText = await response.text();
+
+            let data;
+
+            try {
+
+                data = JSON.parse(responseText);
+
+            } catch (error) {
+
+                throw new Error(
+                    translations.loadError
+                    + ' (HTTP '
+                    + response.status
+                    + ')'
+                );
+            }
+
+            if (
+                !response.ok ||
+                data.success !== true ||
+                typeof data.html !== 'string'
+            ) {
+
+                throw new Error(
+                    data.message
+                    || translations.loadError
+                );
+            }
+
+            // Ignore outdated responses.
+
+            if (activeRequest !== controller) {
+                return;
+            }
+
+            // Parse returned HTML.
+
+            const parser = new DOMParser();
+
+            const parsedDocument = parser.parseFromString(
+                data.html,
+                'text/html'
+            );
+
+            const newContent = parsedDocument.getElementById(
+                'user-list-content'
+            );
+
+            if (!newContent) {
+
+                throw new Error(
+                    translations.loadError
+                );
+            }
+
+            // Save current page scroll position.
+
+            const scrollX = window.scrollX;
+
+            const scrollY = window.scrollY;
+
+            // Save horizontal table scroll position.
+
+            const oldTable = currentContent.querySelector(
+                '.admin-table-wrapper'
+            );
+
+            const tableScrollX = oldTable
+                ? oldTable.scrollLeft
+                : 0;
+
+            // Replace only the user management content.
+
+            currentContent.replaceWith(newContent);
+
+            // Update browser URL without reloading.
+
+            if (updateHistory) {
+
+                if (
+                    displayUrl.toString()
+                    !== window.location.href
+                ) {
+
+                    window.history.pushState(
+                        null,
+                        '',
+                        displayUrl.toString()
+                    );
+                }
+            }
+
+            // Restore icons.
+
+            refreshIcons();
+
+            // Restore horizontal table scroll.
+
+            const newTable = newContent.querySelector(
+                '.admin-table-wrapper'
+            );
+
+            if (newTable) {
+
+                newTable.scrollLeft = tableScrollX;
+            }
+
+            // Restore page scroll position.
+
+            window.scrollTo({
+                left: scrollX,
+                top: scrollY,
+                behavior: 'instant'
+            });
+
+        } catch (error) {
+
+            if (
+                error.name === 'AbortError' ||
+                activeRequest !== controller
+            ) {
+                return;
+            }
+
+            console.error(
+                'User AJAX Error:',
+                error
+            );
+
+            if (!updateHistory) {
+
+                window.location.reload();
+
+                return;
+            }
+
+            showError(
+                error.message
+                || translations.loadError
+            );
+
+        } finally {
+
+            if (activeRequest === controller) {
+
+                activeRequest = null;
+
+                setLoading(false);
+            }
+        }
+    }
+
+    // ======================================
+    // APPLY FILTERS & SEARCH
+    // ======================================
+
+    document.addEventListener('submit', event => {
+
+        const form = event.target;
+
+        if (form.id !== 'user-filter-form') {
+            return;
+        }
+
+        event.preventDefault();
+
+        const url = new URL(
+            form.action,
+            window.location.href
+        );
+
+        const parameters = new URLSearchParams(
+            new FormData(form)
+        );
+
+        // Start from page 1 after changing filters.
+
+        parameters.set(
+            'page',
+            '1'
+        );
+
+        parameters.delete('ajax');
+
+        url.search = parameters.toString();
+
+        loadUsers(url);
+
+    });
+
+    // ======================================
+    // RESET FILTERS & PAGINATION
+    // ======================================
+
+    document.addEventListener('click', event => {
+
+        const link = event.target.closest(
+            '#user-list-content a[data-user-ajax]'
+        );
+
+        if (!link) {
+            return;
+        }
+
+        // Preserve normal browser new-tab behavior.
+
+        if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        loadUsers(link.href);
+
+    });
+
+    // ======================================
+    // BROWSER BACK & FORWARD
+    // ======================================
+
+    window.addEventListener('popstate', () => {
+
+        loadUsers(
+            window.location.href,
+            false
+        );
+
+    });
+
+    // ======================================
+    // INITIALIZE
+    // ======================================
+
+    refreshIcons();
+
+});
+
+</script>
+
+<?php endif; ?>
+
+<!-- ======================================
+     EXISTING USER JAVASCRIPT
+======================================= -->
 
 <script
     src="<?= e(adminAsset('js/admin/users.js')) ?>"

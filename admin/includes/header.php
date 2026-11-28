@@ -1,9 +1,14 @@
 <?php
 
-$adminPageTitle = $adminPageTitle
-    ?? at('dashboard');
+$adminPageTitle = $adminPageTitle ?? at('dashboard');
 
 $adminUser = adminCurrentUser();
+
+$adminImage = adminProfileImageUrl($adminUser);
+
+$adminAvatarInitials = adminInitials(
+    $adminUser['fullname']
+);
 
 ?>
 
@@ -28,7 +33,6 @@ $adminUser = adminCurrentUser();
         <?= e($adminPageTitle) ?> | FCNFLS Admin
     </title>
 
-    <!-- Initialize theme before rendering -->
     <script>
         try {
 
@@ -52,19 +56,16 @@ $adminUser = adminCurrentUser();
         }
     </script>
 
-    <!-- Existing Tailwind CSS -->
     <link
         rel="stylesheet"
         href="<?= e(adminAsset('css/app.css')) ?>"
     >
 
-    <!-- Admin-specific CSS -->
     <link
         rel="stylesheet"
         href="<?= e(adminAsset('css/admin.css')) ?>"
     >
 
-    <!-- Google Fonts -->
     <link
         rel="preconnect"
         href="https://fonts.googleapis.com"
@@ -81,17 +82,44 @@ $adminUser = adminCurrentUser();
         rel="stylesheet"
     >
 
-    <!-- Lucide Icons -->
     <script
         src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
         defer
     ></script>
 
-    <!-- Admin JavaScript -->
     <script
         src="<?= e(adminAsset('js/admin/admin.js')) ?>"
         defer
     ></script>
+
+    <style>
+
+        .admin-avatar {
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .admin-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+        }
+
+        .admin-profile-info {
+            min-width: 0;
+            max-width: 170px;
+        }
+
+        .admin-profile-info strong,
+        .admin-profile-info span {
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+    </style>
 
 </head>
 
@@ -105,21 +133,16 @@ $adminUser = adminCurrentUser();
 
             <header class="admin-header">
 
-                <!-- Left section -->
                 <div class="admin-header-left">
 
                     <button
                         type="button"
                         id="admin-sidebar-toggle"
                         class="admin-icon-button"
-                        aria-label="<?= e(at(
-                            'toggle_sidebar'
-                        )) ?>"
+                        aria-label="<?= e(at('toggle_sidebar')) ?>"
                         aria-controls="admin-sidebar"
                     >
-
                         <i data-lucide="panel-left"></i>
-
                     </button>
 
                     <div class="admin-breadcrumb">
@@ -136,17 +159,14 @@ $adminUser = adminCurrentUser();
 
                 </div>
 
-                <!-- Right section -->
                 <div class="admin-header-right">
 
-                    <!-- Language toggle -->
                     <div class="admin-language-toggle">
 
                         <a
                             href="<?= e(languageUrl('en')) ?>"
                             class="<?= $language === 'en'
-                                ? 'active'
-                                : '' ?>"
+                                ? 'active' : '' ?>"
                         >
                             EN
                         </a>
@@ -154,22 +174,18 @@ $adminUser = adminCurrentUser();
                         <a
                             href="<?= e(languageUrl('ms')) ?>"
                             class="<?= $language === 'ms'
-                                ? 'active'
-                                : '' ?>"
+                                ? 'active' : '' ?>"
                         >
                             BM
                         </a>
 
                     </div>
 
-                    <!-- Theme toggle -->
                     <button
                         type="button"
                         id="admin-theme-toggle"
                         class="admin-icon-button"
-                        aria-label="<?= e(at(
-                            'toggle_theme'
-                        )) ?>"
+                        aria-label="<?= e(at('toggle_theme')) ?>"
                     >
 
                         <span class="admin-theme-light">
@@ -184,25 +200,44 @@ $adminUser = adminCurrentUser();
 
                     <div class="admin-header-divider"></div>
 
-                    <!-- Admin profile -->
                     <a
-                        href="<?= e(adminUrl(
-                            'profile.php'
-                        )) ?>"
+                        href="<?= e(adminUrl('profile.php')) ?>"
                         class="admin-profile-link"
+                        aria-label="<?= e(at('profile')) ?>"
                     >
 
-                        <div class="admin-avatar">
-                            A
+                        <div
+                            class="admin-avatar"
+                            id="admin-header-avatar"
+                        >
+
+                            <?php if ($adminImage): ?>
+
+                                <img
+                                    src="<?= e($adminImage) ?>"
+                                    alt=""
+                                >
+
+                            <?php else: ?>
+
+                                <?= e($adminAvatarInitials) ?>
+
+                            <?php endif; ?>
+
                         </div>
 
                         <div class="admin-profile-info">
 
-                            <strong>
-                                <?= e(at('administrator')) ?>
+                            <strong
+                                id="admin-header-name"
+                                title="<?= e($adminUser['fullname']) ?>"
+                            >
+                                <?= e($adminUser['fullname']) ?>
                             </strong>
 
-                            <span>FCNFLS</span>
+                            <span id="admin-header-role">
+                                <?= e(at('administrator')) ?>
+                            </span>
 
                         </div>
 
@@ -212,7 +247,6 @@ $adminUser = adminCurrentUser();
 
             </header>
 
-            <!-- Main page content -->
             <main class="admin-content">
 
                 <div class="admin-dev-notice">

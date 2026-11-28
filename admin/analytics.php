@@ -306,64 +306,75 @@ $chartRows = array_map(
 );
 
 // ==========================================
-// EXPORT CSV
+// ADVANCED EXPORT
 // ==========================================
 
-if (($_GET['export'] ?? '') === 'csv') {
+$exportFormat = $_GET['export'] ?? '';
 
-    if ($error !== null) {
+if ($exportFormat !== '') {
+
+    if (
+        !is_string($exportFormat) ||
+        !in_array($exportFormat, ['csv', 'xlsx', 'pdf'], true) ||
+        $error !== null
+    ) {
         http_response_code(400);
         exit('Invalid analytics configuration.');
     }
 
-    header('Content-Type: text/csv; charset=UTF-8');
+    require_once __DIR__
+        . '/services/ReportExportService.php';
 
-    header(
-        'Content-Disposition: attachment; filename="'
-        . 'fcnfls-analytics-'
-        . $filters['dataset']
-        . '-'
-        . date('Y-m-d')
-        . '.csv"'
-    );
+    $metadata = [
+        'Dataset' => ax($filters['dataset']),
+        'Data Source' => $result['source'] === 'demo'
+            ? 'DEMO - Simulated Data'
+            : 'Live Database',
+        'Group By' => ax($filters['group']),
+        'Displayed Groups' => count($chartRows)
+    ];
 
-    $output = fopen('php://output', 'w');
-
-    fwrite($output, "\xEF\xBB\xBF");
-
-    // Protect CSV from spreadsheet formula injection.
-    $safeCell = static function (string $value): string {
-
-        if (preg_match('/^[\s]*[=+\-@]/u', $value)) {
-            return "'" . $value;
-        }
-
-        return $value;
-    };
-
-    fputcsv($output, [
+    $headers = [
         'Dataset',
         'Source',
         'Group',
         'Total',
-        'Percentage'
-    ]);
+        'Percentage (%)'
+    ];
+
+    $rows = [];
 
     foreach ($chartRows as $row) {
 
-        fputcsv($output, [
-            $filters['dataset'],
-            $result['source'],
-            $safeCell($row['label']),
-            $row['value'],
-            $row['percentage']
-        ]);
+        $rows[] = [
+            ax($filters['dataset']),
+            $result['source'] === 'demo'
+                ? 'DEMO'
+                : 'LIVE',
+            $row['label'],
+            (int) $row['value'],
+            (float) $row['percentage']
+        ];
     }
 
-    fclose($output);
+    $filename = 'fcnfls-analytics-'
+        . $filters['dataset']
+        . '-'
+        . date('Y-m-d');
 
-    exit;
+    ReportExportService::download(
+        $exportFormat,
+        $filename,
+        'FCNFLS Data Analytics Report',
+        $metadata,
+        $headers,
+        $rows
+    );
 }
+
+// ==========================================
+// EXPORT URLS
+// ==========================================
 
 $exportParams = array_merge(
     $filters,
@@ -375,6 +386,18 @@ $exportParams = array_merge(
 
 $exportUrl = adminUrl('analytics.php')
     . '?' . http_build_query($exportParams);
+
+$exportExcelUrl = adminUrl('analytics.php')
+    . '?' . http_build_query(array_merge(
+        $exportParams,
+        ['export' => 'xlsx']
+    ));
+
+$exportPdfUrl = adminUrl('analytics.php')
+    . '?' . http_build_query(array_merge(
+        $exportParams,
+        ['export' => 'pdf']
+    ));
 
 require __DIR__ . '/includes/header.php';
 
@@ -402,13 +425,104 @@ require __DIR__ . '/includes/header.php';
 
     </div>
 
-    <a
-        href="<?= e($exportUrl) ?>"
-        class="admin-btn"
-    >
-        <i data-lucide="download"></i>
-        <?= e(ax('export')) ?>
-    </a>
+    <?php if ($error === null): ?>
+
+    <details class="analytics-export-dropdown">
+
+        <summary class="admin-btn admin-btn-primary">
+
+            <i data-lucide="download"></i>
+
+            <?= $language === 'ms'
+                ? 'Eksport Data'
+                : 'Export Data' ?>
+
+            <i data-lucide="chevron-down"></i>
+
+        </summary>
+
+        <div class="analytics-export-menu">
+
+            <!-- EXCEL EXPORT -->
+
+            <a
+                href="<?= e($exportExcelUrl) ?>"
+                class="analytics-export-item"
+            >
+
+                <div class="analytics-export-icon excel">
+                    <i data-lucide="file-spreadsheet"></i>
+                </div>
+
+                <div class="analytics-export-info">
+
+                    <span>
+                        <?= $language === 'ms'
+                            ? 'Eksport Excel'
+                            : 'Export Excel' ?>
+                    </span>
+
+                    <small>Microsoft Excel (.xlsx)</small>
+
+                </div>
+
+            </a>
+
+            <!-- PDF EXPORT -->
+
+            <a
+                href="<?= e($exportPdfUrl) ?>"
+                class="analytics-export-item"
+            >
+
+                <div class="analytics-export-icon pdf">
+                    <i data-lucide="file-text"></i>
+                </div>
+
+                <div class="analytics-export-info">
+
+                    <span>
+                        <?= $language === 'ms'
+                            ? 'Eksport PDF'
+                            : 'Export PDF' ?>
+                    </span>
+
+                    <small>PDF Document (.pdf)</small>
+
+                </div>
+
+            </a>
+
+            <!-- CSV EXPORT -->
+
+            <a
+                href="<?= e($exportUrl) ?>"
+                class="analytics-export-item"
+            >
+
+                <div class="analytics-export-icon csv">
+                    <i data-lucide="file-text"></i>
+                </div>
+
+                <div class="analytics-export-info">
+
+                    <span>
+                        <?= $language === 'ms'
+                            ? 'Eksport CSV'
+                            : 'Export CSV' ?>
+                    </span>
+
+                    <small>CSV File (.csv)</small>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </details>
+
+<?php endif; ?>
 
 </section>
 
@@ -1023,16 +1137,104 @@ require __DIR__ . '/includes/header.php';
 
                 <?php endif; ?>
 
-                <a
-                    href="<?= e($exportUrl) ?>"
-                    class="admin-btn"
-                >
+                <?php if ($error === null): ?>
 
-                    <i data-lucide="download"></i>
+                <details class="analytics-export-dropdown">
 
-                    <?= e(ax('export')) ?>
+                    <summary class="admin-btn admin-btn-primary">
 
-                </a>
+                        <i data-lucide="download"></i>
+
+                        <?= $language === 'ms'
+                            ? 'Eksport Data'
+                            : 'Export Data' ?>
+
+                        <i data-lucide="chevron-down"></i>
+
+                    </summary>
+
+                    <div class="analytics-export-menu">
+
+                        <!-- EXCEL EXPORT -->
+
+                        <a
+                            href="<?= e($exportExcelUrl) ?>"
+                            class="analytics-export-item"
+                        >
+
+                            <div class="analytics-export-icon excel">
+                                <i data-lucide="file-spreadsheet"></i>
+                            </div>
+
+                            <div class="analytics-export-info">
+
+                                <span>
+                                    <?= $language === 'ms'
+                                        ? 'Eksport Excel'
+                                        : 'Export Excel' ?>
+                                </span>
+
+                                <small>Microsoft Excel (.xlsx)</small>
+
+                            </div>
+
+                        </a>
+
+                        <!-- PDF EXPORT -->
+
+                        <a
+                            href="<?= e($exportPdfUrl) ?>"
+                            class="analytics-export-item"
+                        >
+
+                            <div class="analytics-export-icon pdf">
+                                <i data-lucide="file-text"></i>
+                            </div>
+
+                            <div class="analytics-export-info">
+
+                                <span>
+                                    <?= $language === 'ms'
+                                        ? 'Eksport PDF'
+                                        : 'Export PDF' ?>
+                                </span>
+
+                                <small>PDF Document (.pdf)</small>
+
+                            </div>
+
+                        </a>
+
+                        <!-- CSV EXPORT -->
+
+                        <a
+                            href="<?= e($exportUrl) ?>"
+                            class="analytics-export-item"
+                        >
+
+                            <div class="analytics-export-icon csv">
+                                <i data-lucide="file-text"></i>
+                            </div>
+
+                            <div class="analytics-export-info">
+
+                                <span>
+                                    <?= $language === 'ms'
+                                        ? 'Eksport CSV'
+                                        : 'Export CSV' ?>
+                                </span>
+
+                                <small>CSV File (.csv)</small>
+
+                            </div>
+
+                        </a>
+
+                    </div>
+
+                </details>
+
+            <?php endif; ?>
 
             </div>
 

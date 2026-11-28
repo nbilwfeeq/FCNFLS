@@ -347,36 +347,52 @@ $rows = array_map(
 );
 
 // ==========================================
-// EXPORT COMPARISON CSV
+// ADVANCED COMPARISON EXPORT
 // ==========================================
 
-if (($_GET['export'] ?? '') === 'csv') {
+$exportFormat = $_GET['export'] ?? '';
 
-    if ($error !== null) {
+if ($exportFormat !== '') {
+
+    if (
+        !is_string($exportFormat) ||
+        !in_array($exportFormat, ['csv', 'xlsx', 'pdf'], true) ||
+        $error !== null
+    ) {
         http_response_code(400);
         exit('Invalid comparison configuration.');
     }
 
-    header('Content-Type: text/csv; charset=UTF-8');
+    require_once __DIR__
+        . '/services/ReportExportService.php';
 
-    header(
-        'Content-Disposition: attachment; '
-        . 'filename="fcnfls-comparison-'
-        . $filters['dataset']
-        . '.csv"'
-    );
+    // REPORT METADATA
 
-    $output = fopen('php://output', 'w');
+    $metadata = [
+        'Dataset' => cx($filters['dataset']),
 
-    fwrite($output, "\xEF\xBB\xBF");
+        'Data Source' => $result['source'] === 'demo'
+            ? 'DEMO - Simulated Data'
+            : 'Live Database',
 
-    fputcsv($output, [
-        'Dataset',
-        'Source',
-        'Current Start',
-        'Current End',
-        'Comparison Start',
-        'Comparison End',
+        'Current Period' =>
+            $result['current_start']
+            . ' to '
+            . $result['current_end'],
+
+        'Comparison Period' =>
+            $result['previous_start']
+            . ' to '
+            . $result['previous_end'],
+
+        'Group By' => cx($filters['group']),
+
+        'Displayed Groups' => count($rows)
+    ];
+
+    // TABLE HEADERS
+
+    $headers = [
         'Group',
         'Current Date',
         'Comparison Date',
@@ -384,49 +400,121 @@ if (($_GET['export'] ?? '') === 'csv') {
         'Comparison Total',
         'Difference',
         'Growth (%)'
-    ]);
+    ];
+
+    $exportRows = [];
 
     foreach ($rows as $row) {
 
-        $label = $row['label'];
-
-        if (preg_match('/^[\s]*[=+\-@]/u', $label)) {
-            $label = "'" . $label;
-        }
-
-        fputcsv($output, [
-            $filters['dataset'],
-            $result['source'],
-            $result['current_start'],
-            $result['current_end'],
-            $result['previous_start'],
-            $result['previous_end'],
-            $label,
-            $row['current_date'],
-            $row['previous_date'],
+        $exportRows[] = [
+            $row['label'],
+            $row['current_date'] ?? '',
+            $row['previous_date'] ?? '',
             $row['current'],
             $row['previous'],
             $row['difference'],
-            $row['growth']
-        ]);
+            $row['growth'] === null
+                ? 'N/A'
+                : round((float) $row['growth'], 2)
+        ];
     }
 
-    fclose($output);
+    // INCLUDE REPORT CONTEXT IN CSV
 
-    exit;
+    if ($exportFormat === 'csv') {
+
+        $headers = array_merge(
+            [
+                'Dataset',
+                'Source',
+                'Current Start',
+                'Current End',
+                'Comparison Start',
+                'Comparison End'
+            ],
+            $headers
+        );
+
+        $exportRows = array_map(
+            static function (array $row) use (
+                $filters,
+                $result
+            ): array {
+
+                return array_merge(
+                    [
+                        $filters['dataset'],
+                        $result['source'],
+                        $result['current_start'],
+                        $result['current_end'],
+                        $result['previous_start'],
+                        $result['previous_end']
+                    ],
+                    $row
+                );
+            },
+            $exportRows
+        );
+    }
+
+    // FILE NAME
+
+    $filename = 'fcnfls-comparison-'
+        . $filters['dataset']
+        . '-'
+        . date('Y-m-d');
+
+    // DOWNLOAD REPORT
+
+    ReportExportService::download(
+        $exportFormat,
+        $filename,
+        'FCNFLS Period Comparison Report',
+        $metadata,
+        $headers,
+        $exportRows
+    );
 }
+
+// ==========================================
+// EXPORT URLS
+// ==========================================
+
+$exportParams = array_merge(
+    $filters,
+    [
+        'compare_mode' => $result['mode'],
+        'compare_start' => $result['previous_start'],
+        'compare_end' => $result['previous_end'],
+        'lang' => $language
+    ]
+);
+
+// CSV
 
 $exportUrl = adminUrl('analytics-comparison.php')
     . '?'
     . http_build_query(array_merge(
-        $filters,
-        [
-            'compare_mode' => $result['mode'],
-            'compare_start' => $result['previous_start'],
-            'compare_end' => $result['previous_end'],
-            'lang' => $language,
-            'export' => 'csv'
-        ]
+        $exportParams,
+        ['export' => 'csv']
+    ));
+
+// EXCEL
+
+$exportExcelUrl = adminUrl('analytics-comparison.php')
+    . '?'
+    . http_build_query(array_merge(
+        $exportParams,
+        ['export' => 'xlsx']
+    ));
+
+// PDF
+
+$exportPdfUrl = adminUrl('analytics-comparison.php')
+    . '?'
+    . http_build_query(array_merge(
+        $exportParams,
+        ['export' => 'pdf']
     ));
 
 $today = (new DateTimeImmutable(
@@ -472,15 +560,102 @@ require __DIR__ . '/includes/header.php';
 
         <?php if ($error === null): ?>
 
-            <a
-                href="<?= e($exportUrl) ?>"
-                class="admin-btn admin-btn-primary"
-            >
-                <i data-lucide="download"></i>
-                <?= e(cx('export')) ?>
-            </a>
+        <details class="analytics-export-dropdown">
 
-        <?php endif; ?>
+            <summary class="admin-btn admin-btn-primary">
+
+                <i data-lucide="download"></i>
+
+                <?= $language === 'ms'
+                    ? 'Eksport Data'
+                    : 'Export Data' ?>
+
+                <i data-lucide="chevron-down"></i>
+
+            </summary>
+
+            <div class="analytics-export-menu">
+
+                <!-- EXCEL EXPORT -->
+
+                <a
+                    href="<?= e($exportExcelUrl) ?>"
+                    class="analytics-export-item"
+                >
+
+                    <div class="analytics-export-icon excel">
+                        <i data-lucide="file-spreadsheet"></i>
+                    </div>
+
+                    <div class="analytics-export-info">
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'Eksport Excel'
+                                : 'Export Excel' ?>
+                        </span>
+
+                        <small>Microsoft Excel (.xlsx)</small>
+
+                    </div>
+
+                </a>
+
+                <!-- PDF EXPORT -->
+
+                <a
+                    href="<?= e($exportPdfUrl) ?>"
+                    class="analytics-export-item"
+                >
+
+                    <div class="analytics-export-icon pdf">
+                        <i data-lucide="file-text"></i>
+                    </div>
+
+                    <div class="analytics-export-info">
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'Eksport PDF'
+                                : 'Export PDF' ?>
+                        </span>
+
+                        <small>PDF Document (.pdf)</small>
+
+                    </div>
+
+                </a>
+
+                <!-- CSV EXPORT -->
+
+                <a
+                    href="<?= e($exportUrl) ?>"
+                    class="analytics-export-item"
+                >
+
+                    <div class="analytics-export-icon csv">
+                        <i data-lucide="file-text"></i>
+                    </div>
+
+                    <div class="analytics-export-info">
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'Eksport CSV'
+                                : 'Export CSV' ?>
+                        </span>
+
+                        <small>CSV File (.csv)</small>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </details>
+
+    <?php endif; ?>
 
     </div>
 
