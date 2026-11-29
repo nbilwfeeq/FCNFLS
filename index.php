@@ -1,215 +1,692 @@
 
 <?php
+
 require_once __DIR__ . '/config/app.php';
+require_once __DIR__ . '/config/database.php';
 
-$page = 'FCNFLS | FTMK Campus Navigation';
+$page = 'FCNFLS | Your Campus, Reimagined.';
 
-$steps = [
-    [
-        'number' => '01',
-        'icon' => 'search',
-        'title' => t('step_search_title'),
-        'description' => t('step_search_description')
+// ==========================================
+// BILINGUAL CONTENT
+// ==========================================
+
+$landingTranslations = [
+
+    'discover' => ['Discover', 'Kenali'],
+    'explore' => ['Explore', 'Terokai'],
+    'navigate' => ['Navigate', 'Navigasi'],
+    'arrive' => ['Arrive', 'Tiba'],
+
+    'hero_eyebrow' => [
+        'Your journey starts here',
+        'Perjalanan anda bermula di sini'
     ],
-    [
-        'number' => '02',
-        'icon' => 'map',
-        'title' => t('step_explore_title'),
-        'description' => t('step_explore_description')
+
+    'hero_first' => [
+        'Your campus.',
+        'Kampus anda.'
     ],
-    [
-        'number' => '03',
-        'icon' => 'route',
-        'title' => t('step_navigate_title'),
-        'description' => t('step_navigate_description')
+
+    'hero_second' => [
+        'Your journey.',
+        'Perjalanan anda.'
+    ],
+
+    'hero_third' => [
+        'Reimagined.',
+        'Diberi nafas baharu.'
+    ],
+
+    'hero_description' => [
+        'One campus. Countless destinations. Discover a smarter way to experience FTMK.',
+        'Satu kampus. Pelbagai destinasi. Alami cara yang lebih pintar untuk menerokai FTMK.'
+    ],
+
+    'begin' => [
+        'Begin your journey',
+        'Mulakan perjalanan'
+    ],
+
+    'explore_first' => [
+        'Everything',
+        'Segalanya'
+    ],
+
+    'explore_second' => [
+        'within reach.',
+        'dalam jangkauan.'
+    ],
+
+    'explore_description' => [
+        'From lecture rooms to research laboratories, discover the spaces that make up your campus.',
+        'Daripada bilik kuliah hingga makmal penyelidikan, terokai ruang yang terdapat di kampus anda.'
+    ],
+
+    'continue' => [
+        'Continue journey',
+        'Teruskan perjalanan'
+    ],
+
+    'navigate_first' => [
+        'Never lose',
+        'Jangan sesat'
+    ],
+
+    'navigate_second' => [
+        'your way.',
+        'lagi.'
+    ],
+
+    'navigate_description' => [
+        'Explore intuitive campus maps, discover facility locations and navigate your surroundings with confidence.',
+        'Terokai peta kampus, ketahui lokasi fasiliti dan navigasi persekitaran anda dengan yakin.'
+    ],
+
+    'almost_there' => [
+        'Almost there',
+        'Hampir tiba'
+    ],
+
+    'destination_reached' => [
+        'Destination reached',
+        'Destinasi dicapai'
+    ],
+
+    'arrive_title' => [
+        "You've arrived.",
+        'Anda telah tiba.'
+    ],
+
+    'arrive_description' => [
+        'Your next campus adventure is just one search away. Where would you like to go?',
+        'Pengembaraan kampus anda yang seterusnya bermula dengan satu carian. Ke manakah anda ingin pergi?'
+    ],
+
+    'find_destination' => [
+        'Find your next destination',
+        'Cari destinasi seterusnya'
+    ],
+
+    'scroll_explore' => [
+        'Scroll to explore',
+        'Tatal untuk meneroka'
+    ],
+
+    'completed' => [
+        'Completed',
+        'Selesai'
+    ],
+
+    'replay' => [
+        'Replay journey',
+        'Ulang perjalanan'
+    ],
+
+    'campus_levels' => [
+        'Campus levels',
+        'Aras kampus'
+    ],
+
+    'connected_campus' => [
+        'Connected campus',
+        'Kampus terhubung'
+    ],
+
+    'live_data' => [
+        'Live campus data',
+        'Data kampus semasa'
+    ],
+
+    'map_preview' => [
+        'Campus navigation preview',
+        'Pratonton navigasi kampus'
+    ],
+
+    'illustration' => [
+        'Illustrative map',
+        'Ilustrasi peta'
+    ],
+
+    'starting_point' => [
+        'Starting point',
+        'Titik permulaan'
+    ],
+
+    'destination' => [
+        'Destination',
+        'Destinasi'
+    ],
+
+    'suggestions' => [
+        'Suggested facilities',
+        'Cadangan fasiliti'
+    ],
+
+    'no_suggestions' => [
+        'No matching suggestions. Try another keyword.',
+        'Tiada cadangan sepadan. Cuba kata kunci lain.'
+    ],
+
+    'quick_search' => [
+        'Jump to facility search',
+        'Lompat ke carian fasiliti'
+    ],
+
+    'journey_progress' => [
+        'Journey progress',
+        'Kemajuan perjalanan'
+    ],
+
+    'facility_categories' => [
+        'Facility categories',
+        'Kategori fasiliti'
     ]
 ];
-//testing
+
+function lt(string $key): string
+{
+    global $landingTranslations, $language;
+
+    return $landingTranslations[$key][
+        $language === 'ms' ? 1 : 0
+    ] ?? $key;
+}
+
+// ==========================================
+// LIVE DATABASE STATISTICS
+// ==========================================
+
+$landingStats = [
+    'total' => null,
+    'floors' => null
+];
+
+$categoryCounts = [];
+$facilitySuggestions = [];
+$landingDataAvailable = false;
+
+try {
+
+    $landingStats['total'] = (int) $pdo
+        ->query('SELECT COUNT(*) FROM facilities')
+        ->fetchColumn();
+
+    $landingStats['floors'] = (int) $pdo
+        ->query('SELECT COUNT(*) FROM floors')
+        ->fetchColumn();
+
+    $categoryStatement = $pdo->query(
+        'SELECT facility_type, COUNT(*) AS total
+         FROM facilities
+         GROUP BY facility_type'
+    );
+
+    foreach ($categoryStatement->fetchAll() as $row) {
+
+        $categoryCounts[$row['facility_type']] =
+            (int) $row['total'];
+    }
+
+    $suggestionStatement = $pdo->query(
+        'SELECT
+            f.facility_id,
+            f.facility_name,
+            f.facility_name_ms,
+            f.facility_type,
+            f.block_code,
+            fl.floor_no
+         FROM facilities AS f
+         INNER JOIN floors AS fl
+            ON f.floor_id = fl.floor_id
+         ORDER BY f.facility_name ASC
+         LIMIT 1000'
+    );
+
+    foreach ($suggestionStatement->fetchAll() as $row) {
+
+        $facilitySuggestions[] = [
+
+            'id' => (int) $row['facility_id'],
+
+            'name' => $language === 'ms'
+                ? ($row['facility_name_ms']
+                    ?: $row['facility_name'])
+                : $row['facility_name'],
+
+            'nameEn' => $row['facility_name'],
+
+            'nameMs' => $row['facility_name_ms'] ?? '',
+
+            'type' => t(
+                'type_' . $row['facility_type']
+            ),
+
+            'level' => t('level')
+                . ' ' . $row['floor_no'],
+
+            'block' => $row['block_code'] ?? '',
+
+            'url' => $baseUrl
+                . 'pages/facility-details.php?id='
+                . (int) $row['facility_id']
+        ];
+    }
+
+    $landingDataAvailable = true;
+
+} catch (PDOException $exception) {
+
+    error_log(
+        'FCNFLS landing data: '
+        . $exception->getMessage()
+    );
+}
+
+// ==========================================
+// FACILITY CATEGORIES
+// ==========================================
+
+$landingCategories = [
+
+    [
+        'type' => 'lecture',
+        'icon' => 'graduation-cap',
+        'class' => 'lecture'
+    ],
+
+    [
+        'type' => 'lab',
+        'icon' => 'monitor',
+        'class' => 'laboratory'
+    ],
+
+    [
+        'type' => 'research_lab',
+        'icon' => 'microscope',
+        'class' => 'research'
+    ],
+
+    [
+        'type' => 'studio',
+        'icon' => 'palette',
+        'class' => 'studio'
+    ],
+
+    [
+        'type' => 'meeting',
+        'icon' => 'users-round',
+        'class' => 'meeting'
+    ],
+
+    [
+        'type' => 'common_area',
+        'icon' => 'armchair',
+        'class' => 'common'
+    ]
+];
+
+$landingStages = [
+    'discover',
+    'explore',
+    'navigate',
+    'arrive'
+];
+
 ?>
 
 <!DOCTYPE html>
-<html lang="<?php echo e($language); ?>">
+<html lang="<?= e($language) ?>">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-          content="<?php echo e(t('home_meta_description')); ?>">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title><?php echo htmlspecialchars($page); ?></title>
+    <meta
+        name="description"
+        content="<?= e(t('home_meta_description')) ?>"
+    >
 
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="assets/css/app.css">
+    <title><?= e($page) ?></title>
 
-    <!-- Homepage theme corrections: scoped to this page, independent of utility build order. -->
-    <style>
-        html.dark #discover .feature-card {
-            background-color: #242424 !important;
-            color: #F7F7F7 !important;
-        }
-        html.dark #discover .feature-card h3 { color: #FFFFFF !important; }
-        html.dark #discover .feature-card p:not(.uppercase) { color: #B8B8B8 !important; }
-        html.dark #discover .feature-card p.uppercase { color: #FAB61A !important; }
-        html.dark #discover .feature-card > div:first-child > div:first-child {
-            background-color: #343434 !important;
-            color: #FAB61A !important;
-        }
-        html.dark #discover .feature-card > div:first-child > div:last-child {
-            border-color: #555555 !important;
-            color: #FFFFFF !important;
-        }
-        html.dark #discover .feature-card:hover > div:first-child > div:last-child {
-            background-color: #FAB61A !important;
-            color: #111111 !important;
-        }
-        html.dark .fcnfls-hero-badge {
-            background-color: #303030 !important;
-            color: #F7F7F7 !important;
-            border-color: rgba(250, 182, 26, .3) !important;
-        }
-    </style>
+    <!-- EXISTING GLOBAL CSS -->
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="<?= e($baseUrl) ?>assets/css/app.css"
+    >
+
+    <!-- LANDING PAGE CSS -->
+
+    <link
+        rel="stylesheet"
+        href="<?= e($baseUrl) ?>assets/css/landing.css"
+    >
+
+    <!-- GOOGLE FONTS -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
 
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
 
-    <!-- Lucide Icons -->
+    <!-- LUCIDE ICONS -->
+
     <script
         src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
-        defer>
-    </script>
+        defer
+    ></script>
 
-    <!-- Main JavaScript -->
-    <script src="assets/js/app.js" defer></script>
+    <!-- EXISTING GLOBAL JAVASCRIPT -->
+
+    <script
+        src="<?= e($baseUrl) ?>assets/js/app.js"
+        defer
+    ></script>
+
+    <!-- LANDING JAVASCRIPT -->
+
+    <script
+        src="<?= e($baseUrl) ?>assets/js/landing.js"
+        defer
+    ></script>
 
 </head>
 
-<body class="overflow-x-hidden bg-white font-sans text-ftmk-black">
+<body class="landing-page font-sans">
 
-    <!-- NAVBAR -->
+    <!-- EXISTING NAVBAR -->
+
     <?php include __DIR__ . '/includes/navbar.php'; ?>
 
-    <main>
+    <!-- TOP JOURNEY PROGRESS -->
 
-        <!-- ===================================== -->
-        <!-- HERO SECTION -->
-        <!-- ===================================== -->
+    <div
+        class="landing-top-progress"
+        id="landing-top-progress"
+        role="progressbar"
+        aria-label="<?= e(lt('journey_progress')) ?>"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+    >
+        <div id="landing-top-fill"></div>
+    </div>
 
-        <section
-            class="relative flex min-h-[90vh] items-center overflow-hidden bg-[#f5f5f7] pt-32 pb-24 sm:pt-36 sm:pb-28"
+    <!-- MAIN JOURNEY -->
+
+    <main id="landing-journey">
+
+        <!-- CONTINUOUS NAVIGATION LINE -->
+
+        <div
+            class="landing-rail"
+            id="landing-rail"
+            aria-hidden="true"
         >
 
-            <!-- Yellow Background Glow -->
             <div
-                aria-hidden="true"
-                class="pointer-events-none absolute -top-32 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-ftmk-yellow/20 blur-[130px] sm:h-[650px] sm:w-[650px]"
+                class="landing-rail-fill"
+                id="landing-rail-fill"
             ></div>
 
-            <div class="relative mx-auto w-full max-w-7xl px-5 text-center sm:px-8 lg:px-12">
+            <div
+                class="landing-traveler"
+                id="landing-traveler"
+            >
+                <span></span>
+            </div>
 
-                <div class="hero-animate">
+        </div>
 
-                    <!-- Hero Badge -->
-                    <div
-                        class="fcnfls-hero-badge mb-8 inline-flex items-center gap-2 rounded-full border border-ftmk-yellow/30 bg-white/80 px-4 py-2 text-xs font-medium text-ftmk-grey dark:border-ftmk-yellow/30 dark:bg-[#303030] dark:text-[#F7F7F7] shadow-sm backdrop-blur"
-                    >
+        <!-- ================================== -->
+        <!-- 01 - DISCOVER -->
+        <!-- ================================== -->
 
-                        <span class="h-2 w-2 rounded-full bg-ftmk-yellow"></span>
+        <section
+            id="journey-discover"
+            class="landing-scene landing-hero"
+            data-stage="0"
+        >
 
-                        <?php echo e(t('home_badge')); ?>
+            <span class="landing-checkpoint"></span>
 
-                    </div>
+            <div class="landing-container landing-hero-grid">
 
-                    <!-- Hero Heading -->
-                    <h1
-                        class="mx-auto max-w-5xl text-[clamp(2.8rem,7vw,6rem)] leading-[1.08] font-semibold tracking-[-0.055em]"
-                    >
+                <!-- HERO CONTENT -->
 
-                        <?php echo e(t('home_heading_first')); ?>
+                <div class="landing-hero-content">
 
-                        <br>
+                    <p class="landing-eyebrow landing-entrance">
 
-                        <span
-                            class="bg-gradient-to-r from-[#B87900] via-[#E8A100] to-[#FAB61A] bg-clip-text text-transparent"
-                        >
-                            <?php echo e(t('home_heading_second')); ?>
+                        01 — <?= e(lt('hero_eyebrow')) ?>
+
+                    </p>
+
+                    <h1 class="landing-hero-title landing-entrance">
+
+                        <span><?= e(lt('hero_first')) ?></span>
+
+                        <span><?= e(lt('hero_second')) ?></span>
+
+                        <span class="landing-accent">
+                            <?= e(lt('hero_third')) ?>
                         </span>
 
                     </h1>
 
-                    <!-- Hero Description -->
-                    <p
-                        class="mx-auto mt-7 max-w-2xl text-base leading-8 text-ftmk-grey sm:text-lg"
-                    >
+                    <p class="landing-description landing-entrance">
 
-                        <?php echo e(t('home_hero_description')); ?>
+                        <?= e(lt('hero_description')) ?>
 
                     </p>
 
-                    <!-- Search Form -->
-                    <form
-                        id="hero-search-form"
-                        action="pages/facilities.php"
-                        method="GET"
-                        role="search"
-                        class="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl border border-black/10 bg-white p-2 shadow-[0_12px_50px_rgba(0,0,0,0.06)] sm:gap-3"
-                    >
+                    <div class="landing-actions landing-entrance">
 
-                        <i
-                            data-lucide="search"
-                            class="ml-2 h-5 w-5 shrink-0 text-ftmk-grey/60 sm:ml-3"
-                        ></i>
-
-                        <input
-                            type="search"
-                            name="search"
-                            placeholder="<?php echo e(t('home_search_placeholder')); ?>"
-                            aria-label="<?php echo e(t('home_search_aria')); ?>"
-                            required
-                            class="min-w-0 flex-1 bg-transparent py-3 text-sm text-ftmk-black outline-none placeholder:text-gray-400"
+                        <a
+                            href="#journey-explore"
+                            class="landing-button landing-button-primary"
                         >
 
-                        <button
-                            type="submit"
-                            class="shrink-0 rounded-xl bg-ftmk-yellow px-4 py-3 text-sm font-semibold text-ftmk-black transition-all duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ftmk-black sm:px-6"
-                        >
-                            <?php echo e(t('search')); ?>
-                        </button>
+                            <?= e(lt('begin')) ?>
 
-                    </form>
+                            <i data-lucide="arrow-down"></i>
 
-                    <!-- Quick Navigation -->
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- INTERACTIVE CAMPUS VISUAL -->
+
+                <div
+                    class="landing-campus-visual landing-entrance"
+                    id="landing-campus-visual"
+                >
+
+                    <div class="landing-visual-header">
+
+                        <span>
+                            <span class="landing-live-dot"></span>
+                            FTMK / UTEM
+                        </span>
+
+                        <i data-lucide="scan"></i>
+
+                    </div>
+
                     <div
-                        class="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-sm"
+                        class="landing-campus-art"
+                        id="landing-campus-art"
                     >
 
-                        <a
-                            href="pages/facilities.php"
-                            class="inline-flex items-center gap-1.5 font-semibold text-ftmk-black transition hover:text-[#A36B00]"
+                        <svg
+                            viewBox="0 0 480 420"
+                            class="landing-campus-svg"
+                            aria-hidden="true"
                         >
 
-                            <?php echo e(t('explore_facilities')); ?>
+                            <defs>
 
-                            <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                                <pattern
+                                    id="campus-grid"
+                                    width="25"
+                                    height="25"
+                                    patternUnits="userSpaceOnUse"
+                                >
+                                    <path
+                                        d="M25 0H0V25"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-opacity=".07"
+                                    />
+                                </pattern>
 
-                        </a>
+                                <g id="campus-floor">
 
-                        <a
-                            href="pages/map.php"
-                            class="inline-flex items-center gap-1.5 font-medium text-ftmk-grey transition hover:text-ftmk-black"
-                        >
+                                    <path
+                                        class="campus-floor-side"
+                                        d="M45 85 L240 0 L435 85
+                                           L240 170 L45 85
+                                           V98 L240 183 L435 98 V85"
+                                    />
 
-                            <?php echo e(t('home_view_map')); ?>
+                                    <path
+                                        class="campus-floor-top"
+                                        d="M45 85 L240 0
+                                           L435 85 L240 170 Z"
+                                    />
 
-                            <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                                    <?php for ($r = 0; $r < 3; $r++): ?>
 
-                        </a>
+                                        <?php for ($c = 0; $c < 3; $c++): ?>
+
+                                            <path
+                                                class="campus-room"
+                                                d="M<?= 60 + $r * 60 + $c * 60 ?>
+                                                   <?= 85 - $r * 26 + $c * 26 ?>
+                                                   l54 -23 l54 23 l-54 23 Z"
+                                            />
+
+                                        <?php endfor; ?>
+
+                                    <?php endfor; ?>
+
+                                </g>
+
+                            </defs>
+
+                            <rect
+                                width="480"
+                                height="420"
+                                fill="url(#campus-grid)"
+                            />
+
+                            <ellipse
+                                cx="240"
+                                cy="372"
+                                rx="190"
+                                ry="25"
+                                class="campus-shadow"
+                            />
+
+                            <?php for ($level = 1; $level <= 4; $level++): ?>
+
+                                <g
+                                    class="campus-layer"
+                                    style="--layer: <?= $level ?>;"
+                                    transform="translate(0, <?= 22 + (4 - $level) * 65 ?>)"
+                                >
+
+                                    <use href="#campus-floor"/>
+
+                                    <text
+                                        x="10"
+                                        y="90"
+                                        class="campus-level-label"
+                                    >
+                                        0<?= $level ?>
+                                    </text>
+
+                                </g>
+
+                            <?php endfor; ?>
+
+                            <g transform="translate(0,22)">
+
+                                <path
+                                    d="M95 105 L165 135 L285 82 L350 110"
+                                    class="campus-route-glow"
+                                />
+
+                                <path
+                                    d="M95 105 L165 135 L285 82 L350 110"
+                                    class="campus-route"
+                                />
+
+                                <circle
+                                    cx="95"
+                                    cy="105"
+                                    r="13"
+                                    class="campus-pulse"
+                                />
+
+                                <circle
+                                    cx="95"
+                                    cy="105"
+                                    r="5"
+                                    fill="#FAB61A"
+                                />
+
+                                <g class="campus-pin">
+
+                                    <path
+                                        d="M350 110
+                                           C340 96 330 86 330 74
+                                           A20 20 0 0 1 370 74
+                                           C370 86 360 96 350 110Z"
+                                        fill="#FAB61A"
+                                    />
+
+                                    <circle
+                                        cx="350"
+                                        cy="74"
+                                        r="7"
+                                        fill="#171717"
+                                    />
+
+                                </g>
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="landing-visual-footer">
+
+                        <span>
+                            <i data-lucide="layers"></i>
+                            <?= e(lt('map_preview')) ?>
+                        </span>
+
+                        <span><?= e(lt('illustration')) ?></span>
 
                     </div>
 
@@ -219,240 +696,203 @@ $steps = [
 
         </section>
 
-        <!-- ===================================== -->
-        <!-- DISCOVER FACILITIES -->
-        <!-- ===================================== -->
+        <!-- ================================== -->
+        <!-- 02 - EXPLORE -->
+        <!-- ================================== -->
 
-        <section id="discover" class="bg-white py-24 sm:py-32">
+        <section
+            id="journey-explore"
+            class="landing-scene"
+            data-stage="1"
+        >
 
-            <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <span class="landing-checkpoint"></span>
 
-                <!-- Section Heading -->
-                <div class="reveal mb-12 max-w-2xl">
+            <div class="landing-container">
 
-                    <p
-                        class="mb-4 text-xs font-bold tracking-[0.18em] text-[#A36B00] uppercase"
-                    >
-                        <?php echo e(t('home_discover_eyebrow')); ?>
+                <div class="landing-reveal">
+
+                    <p class="landing-eyebrow">
+                        02 — <?= e(lt('explore')) ?>
                     </p>
 
-                    <h2
-                        class="text-4xl font-semibold tracking-[-0.045em] sm:text-5xl"
-                    >
+                    <h2 class="landing-section-title">
 
-                        <?php echo e(t('home_discover_title_first')); ?>
+                        <?= e(lt('explore_first')) ?>
 
                         <br>
 
-                        <?php echo e(t('home_discover_title_second')); ?>
+                        <span class="landing-accent">
+                            <?= e(lt('explore_second')) ?>
+                        </span>
 
                     </h2>
 
-                    <p class="mt-5 text-base leading-8 text-ftmk-grey">
-
-                        <?php echo e(t('home_discover_description')); ?>
-
+                    <p class="landing-description">
+                        <?= e(lt('explore_description')) ?>
                     </p>
 
                 </div>
 
-                <!-- Facility Cards -->
-                <div class="grid gap-6 md:grid-cols-2">
+                <!-- LIVE STATISTICS -->
 
-                    <!-- Lecture Rooms -->
-                    <a
-                        href="pages/facilities.php?type=lecture"
-                        class="feature-card reveal group relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#f5f5f7] p-8 text-ftmk-black dark:bg-[#242424] dark:text-white sm:p-10"
-                    >
+                <div class="landing-stats landing-reveal">
 
-                        <div class="flex items-start justify-between">
+                    <div class="landing-stat">
 
-                            <div
-                                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-ftmk-black shadow-sm dark:bg-[#343434] dark:text-[#FAB61A]"
-                            >
-                                <i
-                                    data-lucide="graduation-cap"
-                                    class="h-7 w-7"
-                                ></i>
-                            </div>
+                        <i data-lucide="building-2"></i>
 
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-ftmk-black transition group-hover:border-ftmk-yellow group-hover:bg-ftmk-yellow dark:border-white/25 dark:text-white dark:group-hover:text-[#111111]"
-                            >
-                                <i
-                                    data-lucide="arrow-up-right"
-                                    class="h-5 w-5"
-                                ></i>
-                            </div>
+                        <strong
+                            <?php if ($landingStats['total'] !== null): ?>
+                                data-count="<?= $landingStats['total'] ?>"
+                            <?php endif; ?>
+                        >
+                            <?= $landingStats['total'] ?? '—' ?>
+                        </strong>
 
-                        </div>
+                        <span>
+                            <?= e(t('directory_total_facilities')) ?>
+                        </span>
 
-                        <div>
+                    </div>
 
-                            <p
-                                class="mb-3 text-xs font-bold tracking-widest text-[#A36B00] uppercase dark:text-[#FAB61A]"
-                            >
-                                <?php echo e(t('home_lecture_eyebrow')); ?>
-                            </p>
+                    <div class="landing-stat">
 
-                            <h3
-                                class="text-3xl font-semibold tracking-tight dark:text-white"
-                            >
-                                <?php echo e(t('home_lecture_title')); ?>
-                            </h3>
+                        <i data-lucide="layers"></i>
 
-                            <p
-                                class="mt-3 max-w-sm text-sm leading-7 text-ftmk-grey dark:text-[#B8B8B8]"
-                            >
+                        <strong
+                            <?php if ($landingStats['floors'] !== null): ?>
+                                data-count="<?= $landingStats['floors'] ?>"
+                            <?php endif; ?>
+                        >
+                            <?= $landingStats['floors'] ?? '—' ?>
+                        </strong>
 
-                                <?php echo e(t('home_lecture_description')); ?>
+                        <span><?= e(lt('campus_levels')) ?></span>
 
-                            </p>
+                    </div>
 
-                        </div>
+                    <div class="landing-stat">
 
-                    </a>
+                        <i data-lucide="map-pinned"></i>
 
-                    <!-- Laboratories -->
-                    <a
-                        href="pages/facilities.php?type=lab"
-                        class="feature-card reveal group relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#FFF4D6] p-8 text-ftmk-black dark:bg-[#242424] dark:text-white sm:p-10"
-                    >
+                        <strong data-count="1">01</strong>
 
-                        <div class="flex items-start justify-between">
+                        <span><?= e(lt('connected_campus')) ?></span>
 
-                            <div
-                                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-ftmk-black shadow-sm dark:bg-[#343434] dark:text-[#FAB61A]"
-                            >
-                                <i
-                                    data-lucide="monitor"
-                                    class="h-7 w-7"
-                                ></i>
-                            </div>
-
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-ftmk-black transition group-hover:border-ftmk-yellow group-hover:bg-ftmk-yellow dark:border-white/25 dark:text-white dark:group-hover:text-[#111111]"
-                            >
-                                <i
-                                    data-lucide="arrow-up-right"
-                                    class="h-5 w-5"
-                                ></i>
-                            </div>
-
-                        </div>
-
-                        <div>
-
-                            <p
-                                class="mb-3 text-xs font-bold tracking-widest text-[#A36B00] uppercase dark:text-[#FAB61A]"
-                            >
-                                <?php echo e(t('home_lab_eyebrow')); ?>
-                            </p>
-
-                            <h3
-                                class="text-3xl font-semibold tracking-tight dark:text-white"
-                            >
-                                <?php echo e(t('home_lab_title')); ?>
-                            </h3>
-
-                            <p
-                                class="mt-3 max-w-sm text-sm leading-7 text-ftmk-grey dark:text-[#B8B8B8]"
-                            >
-
-                                <?php echo e(t('home_lab_description')); ?>
-
-                            </p>
-
-                        </div>
-
-                    </a>
+                    </div>
 
                 </div>
 
-            </div>
+                <?php if ($landingDataAvailable): ?>
 
-        </section>
+                    <div class="landing-data-label">
 
-        <!-- ===================================== -->
-        <!-- HOW IT WORKS -->
-        <!-- ===================================== -->
+                        <span class="landing-live-dot"></span>
 
-        <section class="bg-[#f5f5f7] py-24 sm:py-32">
+                        <?= e(lt('live_data')) ?>
 
-            <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+                    </div>
 
-                <!-- Heading -->
-                <div class="reveal mb-14 text-center">
+                <?php endif; ?>
 
-                    <p
-                        class="mb-4 text-xs font-bold tracking-[0.18em] text-[#A36B00] uppercase"
-                    >
-                        <?php echo e(t('home_steps_eyebrow')); ?>
-                    </p>
+                <!-- FACILITY BENTO GRID -->
 
-                    <h2
-                        class="text-4xl font-semibold tracking-[-0.045em] sm:text-5xl"
-                    >
-                        <?php echo e(t('home_steps_title')); ?>
-                    </h2>
+                <div
+                    class="landing-bento"
+                    aria-label="<?= e(lt('facility_categories')) ?>"
+                >
 
-                    <p
-                        class="mx-auto mt-5 max-w-xl text-base leading-7 text-ftmk-grey"
-                    >
-                        <?php echo e(t('home_steps_description')); ?>
-                    </p>
+                    <?php foreach ($landingCategories as $index => $category): ?>
 
-                </div>
-
-                <!-- Steps -->
-                <div class="grid gap-5 md:grid-cols-3">
-
-                    <?php foreach ($steps as $step): ?>
-
-                        <div
-                            class="feature-card reveal rounded-[26px] border border-black/5 bg-white p-8 dark:border-white/10 dark:bg-[#242424] sm:p-10"
+                        <a
+                            href="<?= e(
+                                $baseUrl
+                                . 'pages/facilities.php?type='
+                                . $category['type']
+                            ) ?>"
+                            class="landing-tile landing-reveal"
+                            data-tilt-card
+                            style="--delay: <?= $index * 70 ?>ms"
                         >
 
-                            <div class="mb-12 flex items-center justify-between">
+                            <div class="landing-tile-decoration"></div>
 
-                                <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-ftmk-yellow/20 text-ftmk-black"
-                                >
+                            <div class="landing-tile-top">
 
-                                    <i
-                                        data-lucide="<?php echo htmlspecialchars($step['icon']); ?>"
-                                        class="h-6 w-6"
-                                    ></i>
+                                <span class="landing-tile-icon">
 
-                                </div>
+                                    <i data-lucide="<?= e($category['icon']) ?>"></i>
 
-                                <span class="text-sm font-semibold text-gray-400">
+                                </span>
 
-                                    <?php echo htmlspecialchars($step['number']); ?>
+                                <span class="landing-tile-arrow">
+
+                                    <i data-lucide="arrow-up-right"></i>
 
                                 </span>
 
                             </div>
 
-                            <h3
-                                class="text-2xl font-semibold tracking-tight"
-                            >
+                            <div class="landing-tile-bottom">
 
-                                <?php echo htmlspecialchars($step['title']); ?>
+                                <span class="landing-tile-count">
 
-                            </h3>
+                                    <?= $landingDataAvailable
+                                        ? str_pad(
+                                            (string) (
+                                                $categoryCounts[
+                                                    $category['type']
+                                                ] ?? 0
+                                            ),
+                                            2,
+                                            '0',
+                                            STR_PAD_LEFT
+                                        )
+                                        : '—'
+                                    ?>
 
-                            <p
-                                class="mt-4 text-sm leading-7 text-ftmk-grey"
-                            >
+                                </span>
 
-                                <?php echo htmlspecialchars($step['description']); ?>
+                                <h3>
 
-                            </p>
+                                    <?= e(t(
+                                        'type_' . $category['type']
+                                    )) ?>
 
-                        </div>
+                                </h3>
+
+                            </div>
+
+                        </a>
 
                     <?php endforeach; ?>
+
+                </div>
+
+                <div class="landing-actions landing-reveal">
+
+                    <a
+                        href="#journey-navigate"
+                        class="landing-button landing-button-primary"
+                    >
+
+                        <?= e(lt('continue')) ?>
+
+                        <i data-lucide="arrow-down"></i>
+
+                    </a>
+
+                    <a
+                        href="<?= e($baseUrl) ?>pages/facilities.php"
+                        class="landing-text-link"
+                    >
+
+                        <?= e(t('explore_facilities')) ?>
+
+                        <i data-lucide="arrow-up-right"></i>
+
+                    </a>
 
                 </div>
 
@@ -460,62 +900,399 @@ $steps = [
 
         </section>
 
-        <!-- ===================================== -->
-        <!-- FINAL CALL TO ACTION -->
-        <!-- ===================================== -->
+        <!-- ================================== -->
+        <!-- 03 - NAVIGATE -->
+        <!-- ================================== -->
 
-        <section class="bg-white py-24 sm:py-32">
+        <section
+            id="journey-navigate"
+            class="landing-scene"
+            data-stage="2"
+        >
 
-            <div class="reveal mx-auto max-w-4xl px-5 text-center sm:px-8">
+            <span class="landing-checkpoint"></span>
 
-                <!-- Icon -->
-                <div
-                    class="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-ftmk-yellow/20 text-ftmk-black"
-                >
+            <div class="landing-container">
 
-                    <i
-                        data-lucide="map-pinned"
-                        class="h-8 w-8"
-                    ></i>
+                <div class="landing-reveal">
+
+                    <p class="landing-eyebrow">
+                        03 — <?= e(lt('navigate')) ?>
+                    </p>
+
+                    <h2 class="landing-section-title">
+
+                        <?= e(lt('navigate_first')) ?>
+
+                        <br>
+
+                        <span class="landing-accent">
+                            <?= e(lt('navigate_second')) ?>
+                        </span>
+
+                    </h2>
+
+                    <p class="landing-description">
+
+                        <?= e(lt('navigate_description')) ?>
+
+                    </p>
 
                 </div>
 
-                <!-- Heading -->
-                <h2
-                    class="text-4xl font-semibold tracking-[-0.05em] sm:text-6xl"
-                >
+                <!-- ANIMATED MAP PREVIEW -->
 
-                    <?php echo e(t('home_cta_title_first')); ?>
+                <div class="landing-map-panel landing-reveal">
 
-                    <br>
+                    <div class="landing-map-header">
 
-                    <?php echo e(t('home_cta_title_second')); ?>
+                        <div>
 
-                </h2>
+                            <span class="landing-live-dot"></span>
 
-                <!-- Description -->
-                <p
-                    class="mx-auto mt-6 max-w-xl text-base leading-8 text-ftmk-grey"
-                >
+                            <?= e(lt('map_preview')) ?>
 
-                    <?php echo e(t('home_cta_description')); ?>
+                        </div>
+
+                        <span><?= e(lt('illustration')) ?></span>
+
+                    </div>
+
+                    <div class="landing-map-canvas">
+
+                        <svg
+                            viewBox="0 0 800 340"
+                            aria-hidden="true"
+                        >
+
+                            <defs>
+
+                                <pattern
+                                    id="landing-map-grid"
+                                    width="24"
+                                    height="24"
+                                    patternUnits="userSpaceOnUse"
+                                >
+
+                                    <path
+                                        d="M24 0H0V24"
+                                        stroke="currentColor"
+                                        stroke-opacity=".06"
+                                        fill="none"
+                                    />
+
+                                </pattern>
+
+                            </defs>
+
+                            <rect
+                                width="800"
+                                height="340"
+                                fill="url(#landing-map-grid)"
+                            />
+
+                            <g class="landing-map-rooms">
+
+                                <rect x="45" y="30" width="150" height="105" rx="8"/>
+                                <rect x="210" y="30" width="150" height="105" rx="8"/>
+                                <rect x="375" y="30" width="150" height="105" rx="8"/>
+                                <rect x="540" y="30" width="215" height="105" rx="8"/>
+
+                                <rect x="45" y="220" width="150" height="90" rx="8"/>
+                                <rect x="210" y="220" width="150" height="90" rx="8"/>
+                                <rect x="375" y="220" width="150" height="90" rx="8"/>
+                                <rect x="540" y="220" width="215" height="90" rx="8"/>
+
+                            </g>
+
+                            <rect
+                                x="540"
+                                y="30"
+                                width="215"
+                                height="105"
+                                rx="8"
+                                class="landing-map-target"
+                            />
+
+                            <path
+                                d="M85 180 H300 V165 H650 V115"
+                                class="landing-map-route-base"
+                            />
+
+                            <path
+                                id="landing-map-route"
+                                d="M85 180 H300 V165 H650 V115"
+                                class="landing-map-route"
+                            />
+
+                            <circle
+                                cx="85"
+                                cy="180"
+                                r="17"
+                                class="campus-pulse"
+                            />
+
+                            <circle
+                                cx="85"
+                                cy="180"
+                                r="7"
+                                fill="#FAB61A"
+                            />
+
+                            <circle
+                                id="landing-map-traveler"
+                                cx="85"
+                                cy="180"
+                                r="6"
+                                fill="#FAB61A"
+                                stroke="#FFFFFF"
+                                stroke-width="3"
+                            />
+
+                            <g class="landing-map-pin">
+
+                                <path
+                                    d="M650 115
+                                       C640 101 630 91 630 79
+                                       A20 20 0 0 1 670 79
+                                       C670 91 660 101 650 115Z"
+                                    fill="#FAB61A"
+                                />
+
+                                <circle
+                                    cx="650"
+                                    cy="79"
+                                    r="7"
+                                    fill="#171717"
+                                />
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="landing-map-footer">
+
+                        <span>
+
+                            <span class="landing-legend-dot"></span>
+
+                            <?= e(lt('starting_point')) ?>
+
+                        </span>
+
+                        <span>
+
+                            <i data-lucide="map-pin"></i>
+
+                            <?= e(lt('destination')) ?>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="landing-actions landing-reveal">
+
+                    <a
+                        href="#journey-arrive"
+                        class="landing-button landing-button-primary"
+                    >
+
+                        <?= e(lt('almost_there')) ?>
+
+                        <i data-lucide="arrow-down"></i>
+
+                    </a>
+
+                    <a
+                        href="<?= e($baseUrl) ?>pages/map.php"
+                        class="landing-button landing-button-secondary"
+                    >
+
+                        <i data-lucide="map"></i>
+
+                        <?= e(t('home_view_map')) ?>
+
+                        <i data-lucide="arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================================== -->
+        <!-- 04 - ARRIVE -->
+        <!-- ================================== -->
+
+        <section
+            id="journey-arrive"
+            class="landing-scene landing-arrive"
+            data-stage="3"
+        >
+
+            <span class="landing-checkpoint">
+
+                <i data-lucide="check"></i>
+
+            </span>
+
+            <div class="landing-container">
+
+                <p class="landing-eyebrow landing-reveal">
+
+                    04 — <?= e(lt('destination_reached')) ?>
 
                 </p>
 
-                <!-- CTA Button -->
-                <a
-                    href="pages/facilities.php"
-                    class="mt-9 inline-flex items-center gap-2 rounded-full bg-ftmk-black px-8 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-ftmk-yellow hover:text-ftmk-black"
-                >
+                <!-- ARRIVAL ANIMATION -->
 
-                    <?php echo e(t('home_get_started')); ?>
+                <div class="landing-arrival-symbol landing-reveal">
 
-                    <i
-                        data-lucide="arrow-right"
-                        class="h-4 w-4"
-                    ></i>
+                    <span class="landing-arrival-ring"></span>
 
-                </a>
+                    <span class="landing-arrival-ring"></span>
+
+                    <span class="landing-arrival-ring"></span>
+
+                    <div class="landing-arrival-core">
+
+                        <svg viewBox="0 0 48 48" aria-hidden="true">
+
+                            <path
+                                d="M12 24 L21 33 L37 15"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <h2 class="landing-arrive-title landing-reveal">
+
+                    <?= e(lt('arrive_title')) ?>
+
+                </h2>
+
+                <p class="landing-description landing-reveal">
+
+                    <?= e(lt('arrive_description')) ?>
+
+                </p>
+
+                <!-- SEARCH ONLY AT FINAL CHECKPOINT -->
+
+                <div class="landing-search-panel landing-reveal">
+
+                    <label
+                        for="landing-search-input"
+                        class="landing-search-label"
+                    >
+
+                        <?= e(lt('find_destination')) ?>
+
+                    </label>
+
+                    <form
+                        id="landing-search-form"
+                        action="<?= e($baseUrl) ?>pages/facilities.php"
+                        method="GET"
+                        role="search"
+                    >
+
+                        <div class="landing-search-field">
+
+                            <i data-lucide="search"></i>
+
+                            <input
+                                id="landing-search-input"
+                                type="search"
+                                name="search"
+                                maxlength="150"
+                                autocomplete="off"
+                                required
+                                placeholder="<?= e(t('home_search_placeholder')) ?>"
+                            >
+
+                            <kbd class="landing-search-shortcut">
+                                Ctrl K
+                            </kbd>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="landing-button landing-button-primary"
+                        >
+
+                            <?= e(t('search')) ?>
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </button>
+
+                    </form>
+
+                    <!-- LIVE FACILITY SUGGESTIONS -->
+
+                    <div
+                        id="landing-suggestions"
+                        class="landing-suggestions"
+                        hidden
+                    >
+
+                        <p class="landing-suggestions-title">
+
+                            <?= e(lt('suggestions')) ?>
+
+                        </p>
+
+                        <div id="landing-suggestion-list"></div>
+
+                    </div>
+
+                    <div class="landing-search-links">
+
+                        <a
+                            href="<?= e($baseUrl) ?>pages/facilities.php"
+                            class="landing-text-link"
+                        >
+
+                            <?= e(t('explore_facilities')) ?>
+
+                            <i data-lucide="arrow-up-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="landing-actions landing-reveal">
+
+                    <a
+                        href="#journey-discover"
+                        class="landing-text-link"
+                    >
+
+                        <i data-lucide="rotate-ccw"></i>
+
+                        <?= e(lt('replay')) ?>
+
+                    </a>
+
+                </div>
 
             </div>
 
@@ -523,8 +1300,117 @@ $steps = [
 
     </main>
 
-    <!-- FOOTER -->
+    <!-- FLOATING JOURNEY CHECKPOINTS -->
+
+    <nav
+        class="landing-journey-nav"
+        id="landing-journey-nav"
+        aria-label="<?= e(lt('journey_progress')) ?>"
+    >
+
+        <?php foreach ($landingStages as $index => $stage): ?>
+
+            <a
+                href="#journey-<?= e($stage) ?>"
+                data-journey-link="<?= $index ?>"
+                aria-label="<?= e(lt($stage)) ?>"
+                title="<?= e(lt($stage)) ?>"
+                <?= $index === 0 ? 'aria-current="step"' : '' ?>
+            >
+
+                <span class="landing-nav-label">
+
+                    <?= e(lt($stage)) ?>
+
+                </span>
+
+                <span class="landing-nav-dot"></span>
+
+            </a>
+
+        <?php endforeach; ?>
+
+    </nav>
+
+    <!-- FIXED BOTTOM JOURNEY INDICATOR -->
+
+    <div
+        class="landing-bottom-bar"
+        id="landing-bottom-bar"
+    >
+
+        <div class="landing-bottom-left">
+
+            <span class="landing-live-dot"></span>
+
+            <span id="landing-bottom-status">
+
+                <?= e(lt('scroll_explore')) ?>
+
+            </span>
+
+        </div>
+
+        <button
+            type="button"
+            class="landing-bottom-next"
+            id="landing-bottom-next"
+            aria-label="<?= e(lt('continue')) ?>"
+        >
+
+            <i data-lucide="arrow-down"></i>
+
+        </button>
+
+        <div class="landing-bottom-right">
+
+            <span id="landing-current-chapter">
+                01 / <?= e(lt('discover')) ?>
+            </span>
+
+            <span class="landing-bottom-divider"></span>
+
+            <span>
+
+                <strong id="landing-percentage">0%</strong>
+
+                <?= e(lt('completed')) ?>
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- EXISTING FOOTER -->
+
     <?php include __DIR__ . '/includes/footer.php'; ?>
 
+    <!-- LANDING CONFIGURATION -->
+
+    <script type="application/json" id="landing-config">
+        <?= json_encode(
+            [
+                'stages' => array_map(
+                    'lt',
+                    $landingStages
+                ),
+
+                'scrollExplore' => lt('scroll_explore'),
+                'destinationReached' => lt('destination_reached'),
+                'continueJourney' => lt('continue'),
+                'replayJourney' => lt('replay'),
+                'noSuggestions' => lt('no_suggestions'),
+                'facilities' => $facilitySuggestions
+            ],
+            JSON_HEX_TAG
+            | JSON_HEX_AMP
+            | JSON_HEX_APOS
+            | JSON_HEX_QUOT
+            | JSON_INVALID_UTF8_SUBSTITUTE
+        ) ?>
+    </script>
+
 </body>
+
 </html>

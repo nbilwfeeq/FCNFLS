@@ -324,8 +324,13 @@ $notice = is_string($reason)
     >
 
     <link
+    rel="stylesheet"
+    href="<?= e($baseUrl . 'assets/css/student-login.css') ?>"
+    >
+
+    <link
         rel="stylesheet"
-        href="<?= e($baseUrl . 'assets/css/student-login.css') ?>"
+        href="<?= e($baseUrl . 'assets/css/campus-gateway.css') ?>"
     >
 
     <script
@@ -340,7 +345,7 @@ $notice = is_string($reason)
 
 </head>
 
-<body>
+<body class="campus-gateway">
 
     <!-- HEADER -->
 
@@ -425,74 +430,439 @@ $notice = is_string($reason)
 
         <div class="student-login-container">
 
-            <!-- LEFT PANEL -->
+            <!-- LEFT PANEL - INTERACTIVE CAMPUS GATEWAY -->
 
-            <section class="student-hero">
+            <section
+                class="student-hero gateway-hero"
+                id="gateway-hero"
+                data-state="idle"
+            >
 
-                <div class="student-hero-pattern"></div>
+                <div class="gateway-grid"></div>
+                <div class="gateway-glow"></div>
+                <div class="gateway-orbit gateway-orbit-one"></div>
+                <div class="gateway-orbit gateway-orbit-two"></div>
 
-                <div class="student-hero-content">
+                <!-- HERO HEADING -->
 
-                    <div class="student-hero-icon">
-                        <i data-lucide="map-pinned"></i>
+                <div class="gateway-heading">
+
+                    <div class="gateway-status">
+
+                        <span class="gateway-status-dot"></span>
+
+                        <?= $language === 'ms'
+                            ? 'KAMPUS DIGITAL ANDA'
+                            : 'YOUR DIGITAL CAMPUS' ?>
+
                     </div>
 
-                    <span class="student-hero-eyebrow">
-                        FTMK · UTEM
-                    </span>
-
                     <h1>
-                        <?= e(sl('hero_title')) ?>
+                        <?= $language === 'ms'
+                            ? 'Navigasi pintar.'
+                            : 'Navigate smarter.' ?>
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'Terokai lebih.'
+                                : 'Discover more.' ?>
+                        </span>
                     </h1>
 
                     <p>
                         <?= e(sl('hero_description')) ?>
                     </p>
 
-                    <div class="student-feature-list">
+                </div>
 
-                        <div class="student-feature">
+                <!-- INTERACTIVE CAMPUS MAP -->
 
-                            <div class="student-feature-icon">
-                                <i data-lucide="building-2"></i>
-                            </div>
+                <div class="gateway-map-stage" id="gateway-map-stage">
 
-                            <span>
-                                <?= e(sl('discover')) ?>
-                            </span>
+                    <div class="gateway-map-caption">
+
+                        <i data-lucide="layers-3"></i>
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'VISUALISASI KAMPUS'
+                                : 'CAMPUS VISUALIZATION' ?>
+                        </span>
+
+                    </div>
+
+                    <div class="gateway-map" id="gateway-map">
+
+                        <svg
+                            viewBox="0 0 500 380"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true"
+                        >
+
+                            <defs>
+
+                                <linearGradient
+                                    id="gateway-floor-gradient"
+                                    x1="0%"
+                                    y1="0%"
+                                    x2="100%"
+                                    y2="100%"
+                                >
+                                    <stop offset="0%" stop-color="#414141"/>
+                                    <stop offset="100%" stop-color="#202020"/>
+                                </linearGradient>
+
+                                <filter
+                                    id="gateway-route-glow"
+                                    x="-100%"
+                                    y="-100%"
+                                    width="300%"
+                                    height="300%"
+                                >
+                                    <feGaussianBlur stdDeviation="5"/>
+                                </filter>
+
+                                <!-- REUSABLE FLOOR DESIGN -->
+
+                                <g id="gateway-floor-plan">
+
+                                    <!-- FLOOR THICKNESS -->
+
+                                    <path
+                                        d="M55 100 L250 190 L445 100
+                                        L445 112 L250 202 L55 112 Z"
+                                        fill="#151515"
+                                        stroke="#555"
+                                        stroke-width="1"
+                                    />
+
+                                    <!-- FLOOR SURFACE -->
+
+                                    <path
+                                        d="M55 100 L250 10
+                                        L445 100 L250 190 Z"
+                                        fill="url(#gateway-floor-gradient)"
+                                        stroke="#707070"
+                                        stroke-width="1.2"
+                                    />
+
+                                    <!-- ROOMS -->
+
+                                    <g
+                                        fill="#303030"
+                                        stroke="#747474"
+                                        stroke-width="1"
+                                    >
+
+                                        <path d="M70 100 L120 77 L168 99 L118 122 Z"/>
+
+                                        <path d="M126 74 L176 51 L224 73 L174 96 Z"/>
+
+                                        <path d="M182 48 L232 25 L280 47 L230 70 Z"/>
+
+                                        <path d="M138 131 L188 108 L236 130 L186 153 Z"/>
+
+                                        <path d="M194 105 L244 82 L292 104 L242 127 Z"/>
+
+                                        <path d="M250 79 L300 56 L348 78 L298 101 Z"/>
+
+                                        <path d="M206 162 L256 139 L304 161 L254 184 Z"/>
+
+                                        <path d="M262 136 L312 113 L360 135 L310 158 Z"/>
+
+                                        <path d="M318 110 L368 87 L416 109 L366 132 Z"/>
+
+                                    </g>
+
+                                    <!-- CENTRAL CORRIDOR -->
+
+                                    <path
+                                        d="M125 125 L250 67 L374 124"
+                                        fill="none"
+                                        stroke="#929292"
+                                        stroke-width="1"
+                                        stroke-dasharray="3 5"
+                                        opacity=".6"
+                                    />
+
+                                </g>
+
+                            </defs>
+
+                            <!-- BASE SHADOW -->
+
+                            <ellipse
+                                cx="250"
+                                cy="343"
+                                rx="190"
+                                ry="24"
+                                fill="#000"
+                                opacity=".35"
+                            />
+
+                            <!-- FOUR INTERACTIVE FLOORS -->
+
+                            <?php for ($level = 1; $level <= 4; $level++): ?>
+
+                                <g
+                                    class="gateway-floor <?= $level === 4
+                                        ? 'is-active' : '' ?>"
+                                    data-map-floor="<?= $level ?>"
+                                    transform="translate(0, <?= 150 - (($level - 1) * 46) ?>)"
+                                >
+
+                                    <use href="#gateway-floor-plan"/>
+
+                                    <path
+                                        class="gateway-floor-outline"
+                                        d="M55 100 L250 10
+                                        L445 100 L250 190 Z"
+                                        fill="none"
+                                        stroke="#FAB61A"
+                                        stroke-width="2"
+                                    />
+
+                                    <text
+                                        x="27"
+                                        y="105"
+                                        class="gateway-floor-number"
+                                    >
+                                        <?= str_pad(
+                                            (string) $level,
+                                            2,
+                                            '0',
+                                            STR_PAD_LEFT
+                                        ) ?>
+                                    </text>
+
+                                </g>
+
+                            <?php endfor; ?>
+
+                            <!-- ANIMATED NAVIGATION ROUTE -->
+
+                            <g
+                                id="gateway-route-group"
+                                transform="translate(0, 12)"
+                            >
+
+                                <!-- DESTINATION ROOM -->
+
+                                <path
+                                    d="M262 136 L312 113
+                                    L360 135 L310 158 Z"
+                                    fill="#FAB61A"
+                                    fill-opacity=".22"
+                                    stroke="#FAB61A"
+                                    stroke-width="1.5"
+                                />
+
+                                <!-- ROUTE GLOW -->
+
+                                <path
+                                    d="M95 115 L150 140
+                                    L270 85 L330 113 L312 135"
+                                    fill="none"
+                                    stroke="#FAB61A"
+                                    stroke-width="10"
+                                    opacity=".5"
+                                    filter="url(#gateway-route-glow)"
+                                />
+
+                                <!-- ROUTE LINE -->
+
+                                <path
+                                    id="gateway-route-line"
+                                    class="gateway-route-line"
+                                    d="M95 115 L150 140
+                                    L270 85 L330 113 L312 135"
+                                    fill="none"
+                                    stroke="#FAB61A"
+                                    stroke-width="3"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+
+                                <!-- STARTING POINT -->
+
+                                <circle
+                                    class="gateway-start-ring"
+                                    cx="95"
+                                    cy="115"
+                                    r="10"
+                                    fill="none"
+                                    stroke="#FAB61A"
+                                    stroke-width="1.5"
+                                />
+
+                                <circle
+                                    cx="95"
+                                    cy="115"
+                                    r="5"
+                                    fill="#FAB61A"
+                                    stroke="#171717"
+                                    stroke-width="2"
+                                />
+
+                                <!-- FLOATING DESTINATION PIN -->
+
+                                <g transform="translate(312, 135)">
+
+                                    <g class="gateway-location-pin">
+
+                                        <ellipse
+                                            cx="0"
+                                            cy="2"
+                                            rx="13"
+                                            ry="5"
+                                            fill="#FAB61A"
+                                            opacity=".25"
+                                        />
+
+                                        <path
+                                            d="M0 0
+                                            C-5 -10 -18 -19 -18 -31
+                                            A18 18 0 0 1 18 -31
+                                            C18 -19 5 -10 0 0Z"
+                                            fill="#FAB61A"
+                                        />
+
+                                        <circle
+                                            cx="0"
+                                            cy="-31"
+                                            r="7"
+                                            fill="#171717"
+                                        />
+
+                                        <circle
+                                            cx="0"
+                                            cy="-31"
+                                            r="3"
+                                            fill="#FAB61A"
+                                        />
+
+                                    </g>
+
+                                </g>
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <!-- FLOATING INFORMATION CARD -->
+
+                    <div class="gateway-location-card">
+
+                        <div class="gateway-location-icon">
+                            <i data-lucide="map-pin"></i>
+                        </div>
+
+                        <div>
+
+                            <small>
+                                <?= $language === 'ms'
+                                    ? 'PRATONTON NAVIGASI'
+                                    : 'NAVIGATION PREVIEW' ?>
+                            </small>
+
+                            <strong id="gateway-location-text">
+                                <?= $language === 'ms'
+                                    ? 'Aras 4'
+                                    : 'Level 4' ?>
+                            </strong>
 
                         </div>
 
-                        <div class="student-feature">
-
-                            <div class="student-feature-icon">
-                                <i data-lucide="map"></i>
-                            </div>
-
-                            <span>
-                                <?= e(sl('map')) ?>
-                            </span>
-
-                        </div>
-
-                        <div class="student-feature">
-
-                            <div class="student-feature-icon">
-                                <i data-lucide="navigation"></i>
-                            </div>
-
-                            <span>
-                                <?= e(sl('navigation')) ?>
-                            </span>
-
-                        </div>
+                        <i
+                            data-lucide="navigation"
+                            class="gateway-location-arrow"
+                        ></i>
 
                     </div>
 
                 </div>
 
-                <div class="student-hero-footer">
-                    FTMK Campus Navigation and Facility Locator System
+                <!-- FLOOR SELECTOR -->
+
+                <div class="gateway-controls">
+
+                    <div class="gateway-controls-heading">
+
+                        <span>
+                            <?= $language === 'ms'
+                                ? 'Terokai aras'
+                                : 'Explore levels' ?>
+                        </span>
+
+                        <small>01 — 04</small>
+
+                    </div>
+
+                    <div
+                        class="gateway-floor-selector"
+                        id="gateway-floor-selector"
+                        data-level-label="<?= $language === 'ms'
+                            ? 'Aras'
+                            : 'Level' ?>"
+                    >
+
+                        <?php for ($level = 1; $level <= 4; $level++): ?>
+
+                            <button
+                                type="button"
+                                class="gateway-floor-button <?= $level === 4
+                                    ? 'is-active' : '' ?>"
+                                data-level="<?= $level ?>"
+                                aria-pressed="<?= $level === 4
+                                    ? 'true' : 'false' ?>"
+                            >
+
+                                <i data-lucide="layers"></i>
+
+                                <span>
+                                    <?= $language === 'ms'
+                                        ? 'Aras'
+                                        : 'Level' ?>
+                                    <?= $level ?>
+                                </span>
+
+                            </button>
+
+                        <?php endfor; ?>
+
+                    </div>
+
+                </div>
+
+                <!-- HERO FOOTER -->
+
+                <div class="gateway-hero-footer">
+
+                    <div>
+                        <i data-lucide="map-pinned"></i>
+                        <span>FTMK · UTEM</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="gateway-motion-button"
+                        id="gateway-motion-toggle"
+                        aria-pressed="false"
+                        data-pause-label="<?= $language === 'ms'
+                            ? 'Jeda animasi'
+                            : 'Pause animation' ?>"
+                        data-play-label="<?= $language === 'ms'
+                            ? 'Mainkan animasi'
+                            : 'Play animation' ?>"
+                        aria-label="<?= $language === 'ms'
+                            ? 'Jeda animasi'
+                            : 'Pause animation' ?>"
+                    >
+                        <i data-lucide="pause"></i>
+                    </button>
+
                 </div>
 
             </section>
@@ -505,8 +875,8 @@ $notice = is_string($reason)
 
                     <div class="student-form-heading">
 
-                        <div class="student-form-icon">
-                            <i data-lucide="user-round"></i>
+                        <div class="student-form-icon" id="gateway-form-icon">
+                            <i data-lucide="fingerprint"></i>
                         </div>
 
                         <span class="student-eyebrow">
@@ -636,6 +1006,18 @@ $notice = is_string($reason)
                             </button>
 
                         </form>
+
+                        <div class="gateway-security">
+
+                            <i data-lucide="shield-check"></i>
+
+                            <span>
+                                <?= $language === 'ms'
+                                    ? 'Log masuk dengan akaun FCNFLS anda'
+                                    : 'Sign in with your FCNFLS account' ?>
+                            </span>
+
+                        </div>
 
                         <div class="student-register-link">
 
