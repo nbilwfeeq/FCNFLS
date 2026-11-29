@@ -43,6 +43,13 @@ $logoutConfirm = $language === 'ms'
         <?= e($adminPageTitle) ?> | FCNFLS Admin
     </title>
 
+    <!-- FCNFLS Favicon -->
+    <link rel="icon" type="image/png"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
+    <link rel="apple-touch-icon"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
     <script>
         try {
 

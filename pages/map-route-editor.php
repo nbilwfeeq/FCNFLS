@@ -29,6 +29,13 @@ if (preg_match(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FCNFLS | Navigation Route Editor</title>
 
+<!-- FCNFLS Favicon -->
+    <link rel="icon" type="image/png"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
+    <link rel="apple-touch-icon"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
 <style>
 * {
     box-sizing: border-box;

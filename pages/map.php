@@ -68,6 +68,13 @@ $mapImage = $baseUrl . 'assets/images/maps/floor-' . $selectedFloor . '.png';
 
     <title><?php echo e($labels['title']); ?> | FCNFLS</title>
 
+    <!-- FCNFLS Favicon -->
+    <link rel="icon" type="image/png"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
+    <link rel="apple-touch-icon"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
     <meta name="description" content="<?php echo e($labels['subtitle']); ?>">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

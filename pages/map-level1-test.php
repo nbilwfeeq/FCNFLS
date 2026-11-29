@@ -81,6 +81,13 @@ function level1Json($value) {
 
     <title>FCNFLS | Level 1 Interactive Map</title>
 
+    <!-- FCNFLS Favicon -->
+    <link rel="icon" type="image/png"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
+    <link rel="apple-touch-icon"
+        href="<?= e($baseUrl) ?>assets/images/branding/favicon.png">
+
     <style>
         :root {
             font-family: Inter, Arial, sans-serif;
