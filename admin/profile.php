@@ -413,6 +413,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_POST
                 );
 
+                $_SESSION['auth']['session_version'] =
+                    (int) $_SESSION['auth']['session_version'] + 1;
+
+                session_regenerate_id(true);
+
                 $message = pr('password_updated');
 
                 break;

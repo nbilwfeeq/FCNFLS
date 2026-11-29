@@ -1,31 +1,97 @@
+
 <?php
 
-// FCNFLS - Local development access only.
-// Replace with session authentication before deployment.
+require_once __DIR__
+    . '/../../services/AuthService.php';
 
-const FCNFLS_DEV_ADMIN_ID = 3;
+// ==========================================
+// ADMIN ACCESS PROTECTION
+// ==========================================
 
 function adminRequireAccess(): void
 {
-    $allowedAddresses = [
-        '127.0.0.1',
-        '::1',
-        '::ffff:127.0.0.1'
-    ];
-
-    $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? '';
-    $serverAddress = $_SERVER['SERVER_ADDR'] ?? '';
-
-    if (
-        !in_array($remoteAddress, $allowedAddresses, true)
-        || !in_array($serverAddress, $allowedAddresses, true)
-    ) {
-        http_response_code(403);
-        exit('Access denied. Local development only.');
-    }
+    global $pdo, $baseUrl;
 
     header('Cache-Control: no-store');
+
+    $hadSession = isset($_SESSION['auth']);
+
+    $service = new AuthService($pdo);
+
+    $user = $service->currentUser();
+
+    if (!$user) {
+
+        $reason = $hadSession
+            ? 'session_expired'
+            : 'login_required';
+
+        $loginUrl = $baseUrl
+            . 'admin/login.php?reason='
+            . $reason;
+
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+
+        $isAjax = str_contains(
+            $accept,
+            'application/json'
+        );
+
+        if ($isAjax) {
+
+            http_response_code(401);
+
+            header(
+                'Content-Type: application/json; charset=utf-8'
+            );
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Authentication required.',
+                'redirect' => $loginUrl
+            ]);
+
+            exit;
+        }
+
+        header('Location: ' . $loginUrl);
+
+        exit;
+    }
+
+    if ($user['role'] !== 'admin') {
+
+        http_response_code(403);
+
+        exit(
+            '403 Forbidden. Administrator access required.'
+        );
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT admin_id
+         FROM admin_profiles
+         WHERE user_id = :user_id
+         LIMIT 1'
+    );
+
+    $statement->execute([
+        'user_id' => $user['user_id']
+    ]);
+
+    if ($statement->fetchColumn() === false) {
+
+        authClearSession();
+
+        http_response_code(403);
+
+        exit('Administrator profile unavailable.');
+    }
 }
+
+// ==========================================
+// CURRENT AUTHENTICATED ADMINISTRATOR
+// ==========================================
 
 function adminCurrentUser(): array
 {
@@ -33,11 +99,7 @@ function adminCurrentUser(): array
 
     adminRequireAccess();
 
-    if (!isset($pdo) || !($pdo instanceof PDO)) {
-        throw new RuntimeException(
-            'Database connection unavailable.'
-        );
-    }
+    $userId = (int) $_SESSION['auth']['user_id'];
 
     $statement = $pdo->prepare(
         'SELECT
@@ -48,13 +110,15 @@ function adminCurrentUser(): array
             u.created_at,
             u.updated_at,
             u.last_login_at,
+            u.session_version,
             a.admin_id,
             a.fullname,
             a.email,
             a.profile_image,
             a.updated_at AS profile_updated_at,
             CASE
-                WHEN a.profile_image_data IS NOT NULL THEN 1
+                WHEN a.profile_image_data IS NOT NULL
+                THEN 1
                 ELSE 0
             END AS has_profile_image
          FROM users u
@@ -63,31 +127,48 @@ function adminCurrentUser(): array
          WHERE u.user_id = :user_id
             AND u.role = :role
             AND u.is_active = 1
+            AND u.session_version = :session_version
          LIMIT 1'
     );
 
     $statement->execute([
-        'user_id' => FCNFLS_DEV_ADMIN_ID,
-        'role' => 'admin'
+        'user_id' => $userId,
+        'role' => 'admin',
+        'session_version' =>
+            $_SESSION['auth']['session_version']
     ]);
 
     $admin = $statement->fetch(PDO::FETCH_ASSOC);
 
     if (!$admin) {
+
+        authClearSession();
+
         http_response_code(403);
-        exit('Administrator account unavailable or inactive.');
+
+        exit('Administrator account unavailable.');
     }
 
-    $admin['user_id'] = (int) $admin['user_id'];
-    $admin['admin_id'] = (int) $admin['admin_id'];
-    $admin['is_active'] = (int) $admin['is_active'];
+    $admin['user_id'] =
+        (int) $admin['user_id'];
+
+    $admin['admin_id'] =
+        (int) $admin['admin_id'];
+
+    $admin['is_active'] =
+        (int) $admin['is_active'];
+
     $admin['has_profile_image'] =
         (bool) $admin['has_profile_image'];
 
-    $admin['development'] = true;
+    $admin['development'] = false;
 
     return $admin;
 }
+
+// ==========================================
+// ADMIN INITIALS
+// ==========================================
 
 function adminInitials(string $fullname): string
 {
@@ -100,16 +181,27 @@ function adminInitials(string $fullname): string
 
     $initials = '';
 
-    foreach (array_slice($parts ?: [], 0, 2) as $part) {
+    foreach (
+        array_slice($parts ?: [], 0, 2)
+        as $part
+    ) {
+
         $initials .= mb_substr($part, 0, 1);
     }
 
-    return mb_strtoupper($initials ?: 'A');
+    return mb_strtoupper(
+        $initials ?: 'A'
+    );
 }
+
+// ==========================================
+// PROFILE IMAGE URL
+// ==========================================
 
 function adminProfileImageUrl(array $admin): ?string
 {
     if (empty($admin['has_profile_image'])) {
+
         return null;
     }
 

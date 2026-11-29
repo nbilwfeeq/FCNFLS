@@ -1,6 +1,8 @@
+
 <?php
 
-$adminPageTitle = $adminPageTitle ?? at('dashboard');
+$adminPageTitle = $adminPageTitle
+    ?? at('dashboard');
 
 $adminUser = adminCurrentUser();
 
@@ -9,6 +11,14 @@ $adminImage = adminProfileImageUrl($adminUser);
 $adminAvatarInitials = adminInitials(
     $adminUser['fullname']
 );
+
+$logoutLabel = $language === 'ms'
+    ? 'Log Keluar'
+    : 'Sign Out';
+
+$logoutConfirm = $language === 'ms'
+    ? 'Adakah anda pasti mahu log keluar?'
+    : 'Are you sure you want to sign out?';
 
 ?>
 
@@ -51,9 +61,7 @@ $adminAvatarInitials = adminInitials(
                     : prefersDark
             );
 
-        } catch (error) {
-            // Continue using default theme
-        }
+        } catch (error) {}
     </script>
 
     <link
@@ -119,6 +127,37 @@ $adminAvatarInitials = adminInitials(
             text-overflow: ellipsis;
         }
 
+        .admin-logout-form {
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+
+        .admin-logout-button {
+            color: var(--admin-muted);
+        }
+
+        .admin-logout-button:hover {
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+
+        .dark .admin-logout-button:hover {
+            background: rgba(239,68,68,.12);
+            color: #FCA5A5;
+        }
+
+        @media (max-width: 640px) {
+
+            .admin-header-right {
+                gap: 6px;
+            }
+
+            .admin-logout-button {
+                flex-shrink: 0;
+            }
+        }
+
     </style>
 
 </head>
@@ -139,7 +178,9 @@ $adminAvatarInitials = adminInitials(
                         type="button"
                         id="admin-sidebar-toggle"
                         class="admin-icon-button"
-                        aria-label="<?= e(at('toggle_sidebar')) ?>"
+                        aria-label="<?= e(
+                            at('toggle_sidebar')
+                        ) ?>"
                         aria-controls="admin-sidebar"
                     >
                         <i data-lucide="panel-left"></i>
@@ -185,7 +226,9 @@ $adminAvatarInitials = adminInitials(
                         type="button"
                         id="admin-theme-toggle"
                         class="admin-icon-button"
-                        aria-label="<?= e(at('toggle_theme')) ?>"
+                        aria-label="<?= e(
+                            at('toggle_theme')
+                        ) ?>"
                     >
 
                         <span class="admin-theme-light">
@@ -230,7 +273,9 @@ $adminAvatarInitials = adminInitials(
 
                             <strong
                                 id="admin-header-name"
-                                title="<?= e($adminUser['fullname']) ?>"
+                                title="<?= e(
+                                    $adminUser['fullname']
+                                ) ?>"
                             >
                                 <?= e($adminUser['fullname']) ?>
                             </strong>
@@ -243,18 +288,59 @@ $adminAvatarInitials = adminInitials(
 
                     </a>
 
+                    <form
+                        method="POST"
+                        action="<?= e(
+                            adminUrl('logout.php')
+                        ) ?>"
+                        class="admin-logout-form"
+                        id="admin-logout-form"
+                        data-confirm="<?= e($logoutConfirm) ?>"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= e(authCsrfToken()) ?>"
+                        >
+
+                        <button
+                            type="submit"
+                            class="admin-icon-button admin-logout-button"
+                            title="<?= e($logoutLabel) ?>"
+                            aria-label="<?= e($logoutLabel) ?>"
+                        >
+
+                            <i data-lucide="log-out"></i>
+
+                        </button>
+
+                    </form>
+
                 </div>
 
             </header>
 
+            <script>
+
+                document.getElementById(
+                    "admin-logout-form"
+                ).addEventListener(
+                    "submit",
+                    event => {
+
+                        const message =
+                            event.currentTarget
+                                .dataset.confirm;
+
+                        if (!window.confirm(message)) {
+
+                            event.preventDefault();
+                        }
+
+                    }
+                );
+
+            </script>
+
             <main class="admin-content">
-
-                <div class="admin-dev-notice">
-
-                    <i data-lucide="info"></i>
-
-                    <span>
-                        <?= e(at('development_notice')) ?>
-                    </span>
-
-                </div>

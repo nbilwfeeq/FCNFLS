@@ -250,8 +250,9 @@ final class ProfileService
 
                 $statement = $this->pdo->prepare(
                     'UPDATE users
-                     SET username = :username
-                     WHERE user_id = :user_id'
+                    SET password_hash = :password_hash,
+                        session_version = session_version + 1
+                    WHERE user_id = :user_id'
                 );
 
                 $statement->execute([

@@ -1,14 +1,10 @@
-
 <?php
 
 // ==========================================
 // FCNFLS - Application Configuration
 // ==========================================
 
-// Start session if not already started.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/session.php';
 
 // Base URL for the project.
 $baseUrl = '/dashboard/FCNFLS/';
@@ -16,16 +12,25 @@ $baseUrl = '/dashboard/FCNFLS/';
 // Supported languages.
 $supportedLanguages = ['en', 'ms'];
 
-
 // ==========================================
 // Handle language switching
 // ==========================================
 
-if (isset($_GET['lang']) && is_string($_GET['lang'])) {
+if (
+    isset($_GET['lang'])
+    && is_string($_GET['lang'])
+) {
 
     $requestedLanguage = $_GET['lang'];
 
-    if (in_array($requestedLanguage, $supportedLanguages, true)) {
+    if (
+        in_array(
+            $requestedLanguage,
+            $supportedLanguages,
+            true
+        )
+    ) {
+
         $_SESSION['language'] = $requestedLanguage;
     }
 }
@@ -40,48 +45,83 @@ if (!function_exists('languageUrl')) {
     {
         $supported = ['en', 'ms'];
 
-        if (!in_array($newLanguage, $supported, true)) {
+        if (
+            !in_array(
+                $newLanguage,
+                $supported,
+                true
+            )
+        ) {
+
             $newLanguage = 'en';
         }
 
-        $requestUri = $_SERVER['REQUEST_URI'] ?? '/dashboard/FCNFLS/';
+        $requestUri = $_SERVER['REQUEST_URI']
+            ?? '/dashboard/FCNFLS/';
 
-        $path = parse_url($requestUri, PHP_URL_PATH);
-        $query = parse_url($requestUri, PHP_URL_QUERY);
+        $path = parse_url(
+            $requestUri,
+            PHP_URL_PATH
+        );
 
-        if (!is_string($path) || $path === '') {
+        $query = parse_url(
+            $requestUri,
+            PHP_URL_QUERY
+        );
+
+        if (
+            !is_string($path)
+            || $path === ''
+            || !str_starts_with($path, '/')
+            || str_starts_with($path, '//')
+        ) {
+
             $path = '/dashboard/FCNFLS/';
         }
 
         $params = [];
 
         if (is_string($query)) {
+
             parse_str($query, $params);
         }
 
         $params['lang'] = $newLanguage;
 
-        return $path . '?' . http_build_query($params);
+        return $path
+            . '?'
+            . http_build_query($params);
     }
-
 }
 
-// Default language is English.
+// ==========================================
+// Application Language
+// ==========================================
+
 $language = $_SESSION['language'] ?? 'en';
 
-// Validate stored language.
-if (!in_array($language, $supportedLanguages, true)) {
+if (
+    !in_array(
+        $language,
+        $supportedLanguages,
+        true
+    )
+) {
+
     $language = 'en';
 }
 
 // ==========================================
-// Load translation dictionary
+// Load Translation Dictionary
 // ==========================================
 
-$translations = require __DIR__ . '/../lang/' . $language . '.php';
+$translations = require __DIR__
+    . '/../lang/'
+    . $language
+    . '.php';
 
 // ==========================================
-// Translation helper
+// Translation Helper
 // ==========================================
 
 if (!function_exists('t')) {
@@ -92,11 +132,10 @@ if (!function_exists('t')) {
 
         return $translations[$key] ?? $key;
     }
-
 }
 
 // ==========================================
-// HTML escaping helper
+// HTML Escaping Helper
 // ==========================================
 
 if (!function_exists('e')) {
@@ -109,5 +148,4 @@ if (!function_exists('e')) {
             'UTF-8'
         );
     }
-
 }
