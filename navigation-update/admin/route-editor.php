@@ -1,10 +1,9 @@
-
 <?php
 session_start();
 // Before public deployment, enforce your existing administrator authentication here.
 $_SESSION['navigation_token'] ??= bin2hex(random_bytes(32));
 /* FCNFLS - Level 1 Navigation Graph Editor */
-$svgFile = dirname(__DIR__) . '../../assets/images/maps/floor-1.svg';
+$svgFile = dirname(__DIR__, 2) . '/assets/images/maps/floor-1.svg';
 if (!is_file($svgFile)) {
     http_response_code(500);
     exit('Level 1 SVG not found.');
@@ -23,7 +22,10 @@ if (preg_match(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FCNFLS | Navigation Route Editor</title>
+<title>FCNFLS Wayfinder Studio</title>
+    <!-- FCNFLS Favicon -->
+    <link rel="icon" type="image/png" href="../../assets/images/branding/favicon.png">
+    <link rel="apple-touch-icon" href="../../assets/images/branding/favicon.png">
 <style>
 * {
     box-sizing: border-box;
@@ -180,107 +182,44 @@ hr {
         height: 60vh;
     }
 }
+
+:root{color-scheme:dark;--gold:#f4c44e;--panel:#202b25;--muted:#b8c8bb;--border:#39483e}
+body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}main{max-width:1600px;padding:24px}h1{font-size:28px}p{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}.studio-header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:22px}.studio-header p{margin:5px 0}.floor-tag{border:1px solid var(--border);padding:10px 16px;border-radius:8px;font-size:13px}.layout{grid-template-columns:minmax(0,1fr) 320px;gap:18px}.workspace,.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}.toolbar{margin:0;gap:6px}.tool-group{display:flex;flex-wrap:wrap;gap:6px}.tool-group button{flex:1;white-space:nowrap}.tool-caption{font-size:11px;color:var(--muted);letter-spacing:.1em;margin:0 0 8px;text-transform:uppercase}.toolbar button,button,select,input{background:#29382f;border-color:#46594b;border-radius:8px}button:hover{background:#3a4d40}button.active,#save-graph{background:var(--gold);color:#172019;border-color:var(--gold);font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.guide{margin:14px 0;padding:12px 14px;border-left:3px solid var(--gold);background:#17231c;border-radius:0 8px 8px 0}.guide strong{display:block;color:var(--gold);font-size:13px}.guide p{margin:5px 0;font-size:13px;color:#f5f5ef}.map-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}.map-bar h2{font-size:16px;margin:0}.zoom-tools{display:flex;gap:6px;align-items:center}.zoom-tools button{padding:7px 12px}#viewport{height:clamp(400px,65vh,780px);min-height:0;cursor:default;border-radius:10px}.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.panel h2{font-size:18px}.panel h3{font-size:14px;margin:0 0 8px}.panel label{color:var(--muted)}.panel input,.panel select{min-width:0}.panel hr{border-color:var(--border)}#selection-info{background:#17231c;padding:12px;border-radius:8px;line-height:1.6}.status{color:var(--gold)}#counts{margin:0;font-size:12px;color:var(--muted)}details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px}.danger-tool{color:#ffb7bf}.small{line-height:1.6}.save-note{font-size:12px;color:var(--muted)}@media(max-width:900px){main{padding:12px}.layout{grid-template-columns:1fr}#viewport{height:55vh;min-height:300px}.studio-header{margin-bottom:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#graph-overlay .node:hover .node-halo,#graph-overlay .node:focus-visible .node-halo{stroke:#594000;stroke-width:2;opacity:1} #graph-overlay .node:focus-visible{outline:none}
+.node-label{pointer-events:none}.node-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#c3d0c5;font-size:13px}.node-tools select{padding:6px}.node-tools input{max-width:240px}.node-tools button{padding:7px 12px}
+#node-tooltip{position:fixed;z-index:1000;pointer-events:none;background:#131b17;color:#fff;border:1px solid #526858;border-radius:10px;padding:10px 14px;max-width:min(290px,calc(100vw - 16px));box-shadow:0 5px 20px #0004;overflow-wrap:anywhere;font-size:13px}#node-tooltip[hidden]{display:none}#node-tooltip strong{display:block;color:#f4c44e;margin-bottom:4px}#node-tooltip span{color:#c1d0c5;font-size:12px}
 </style>
 </head>
 <body>
 <main>
-<h1>FCNFLS · Level 1 Route Editor</h1>
-<p>
-    Create navigation nodes, connect corridors,
-    edit entrances and test the shortest route.
-</p>
-<div class="toolbar">
-    <button id="mode-add" class="active">
-        + Add Node
-    </button>
-    <button id="mode-connect">
-        Connect
-    </button>
-    <button id="mode-select">
-        Select / Edit
-    </button>
-    <button id="mode-delete">
-        Delete
-    </button>
-    <button id="mode-route">
-        Test Route
-    </button>
-    <button id="zoom-out">−</button>
-    <strong id="zoom-label">100%</strong>
-    <button id="zoom-in">+</button>
-    <button id="zoom-reset">
-        Reset View
-    </button>
-</div>
+<header class="studio-header"><div><div class="eyebrow">FCNFLS / ADMIN WORKSPACE</div><h1>Wayfinder Studio</h1><p>Build and verify walkable paths for indoor navigation.</p></div><div class="floor-tag">LEVEL 01 · Navigation graph</div></header>
 <div class="layout">
-    <div id="viewport">
-        <div id="map-content">
-            <?= $svgMarkup ?>
-            <svg id="graph-overlay"></svg>
-        </div>
-    </div>
-    <aside class="panel">
-        <h2>Navigation Graph</h2>
-        <p id="status" class="status">
-            Ready.
-        </p>
-        <p id="counts" class="small">
-            0 nodes · 0 edges
-        </p>
-        <label for="node-type">
-            Node Type
-        </label>
-        <select id="node-type">
-            <option value="corridor">Corridor / Junction</option>
-            <option value="door">Room Entrance</option>
-            <option value="stairs">Stairs Entrance</option>
-            <option value="lift">Lift Entrance</option>
-        </select>
-        <label for="node-name">
-            Node Label
-        </label>
-        <input
-            id="node-name"
-            placeholder="Example: Block A Junction"
-        >
-        <label for="facility-id">
-            Linked SVG ID
-        </label>
-        <select id="facility-id">
-            <option value="">None</option>
-        </select>
-        <p class="small">
-            Select a node to edit its information.
-            In Select / Edit mode, drag a node
-            to adjust its position.
-        </p>
-        <hr>
-        <h2>Selected Node</h2>
-        <p id="selection-info" class="small">
-            No node selected.
-        </p>
-        <button id="update-node">
-            Update Selected Node
-        </button>
-        <hr>
-        <button id="save-graph" disabled>Save Navigation Graph</button>
-        <button id="export-json">
-            Export Navigation JSON
-        </button>
-        <button id="import-json">
-            Import Navigation JSON
-        </button>
-        <input
-            type="file"
-            id="file-input"
-            accept=".json,application/json"
-        >
-        <p class="small">
-            Save your graph to the server. Export JSON for backups.
-        </p>
-    </aside>
+<section class="workspace" aria-label="Map editing workspace">
+<p class="tool-caption">Editing tools</p>
+<div class="tool-group toolbar">
+<button id="mode-select" class="active">1 · Select / Edit</button>
+<button id="mode-add">2 · Add point</button>
+<button id="mode-connect">3 · Connect points</button>
+<button id="mode-route">4 · Test route</button>
+<button id="mode-delete" class="danger-tool">Delete</button>
 </div>
+<div class="guide"><strong id="mode-guide">Select / Edit</strong><p id="status" class="status" role="status" aria-live="polite">Loading navigation graph…</p></div>
+<div class="map-bar"><div><h2>Floor plan</h2><p id="counts">0 nodes · 0 edges</p></div><div class="zoom-tools"><button id="zoom-out" aria-label="Zoom out">−</button><strong id="zoom-label">100%</strong><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-reset">Overview</button></div></div>
+<div id="viewport"><div id="map-content"><?= $svgMarkup ?><svg id="graph-overlay"></svg></div></div>
+<div class="node-tools"><label for="label-mode">Map labels</label><select id="label-mode"><option value="selected">Tooltip only</option><option value="ids">Point numbers</option><option value="names">Room names</option></select><label for="point-search">Find point</label><input id="point-search" placeholder="Room name or point ID" type="search"><button id="find-point" type="button">Find</button></div><div class="legend"><span><i style="background:#ffb719;box-shadow:0 0 0 3px #ffb71944"></i>Corridor / junction</span><span style="color:#ffb719">&#9679; Room pin</span><span>Stair pin: steps icon</span><span>Lift pin: lift icon</span><span style="color:#ffb719">&#9477; Dashed connection / test route</span></div>
+<p class="small">Scroll to zoom. Use Select / Edit to move a point. Connect only points joined by a walkable corridor.</p>
+</section>
+<aside class="panel"><div class="eyebrow">POINT INSPECTOR</div><h2>Point properties</h2><p class="small" id="inspector-help">Select an existing point to edit its properties.</p>
+<label for="node-type">Point type</label><select id="node-type"><option value="corridor">Corridor / Junction</option><option value="door">Room Entrance</option><option value="stairs">Stairs Entrance</option><option value="lift">Lift Entrance</option></select>
+<label for="node-name">Point name</label><input id="node-name" placeholder="e.g. Makmal Multimedia">
+<label for="facility-id">Linked SVG ID (optional)</label><select id="facility-id"><option value="">None</option></select>
+<h3 style="margin-top:18px">Selected point</h3><p id="selection-info" class="small">No node selected.</p><button id="update-node" disabled>Update selected point</button>
+<hr><h3>Save your work</h3><button id="save-graph" disabled>Save navigation graph</button><p class="save-note">Save changes to make them available to the navigation system.</p>
+<details><summary>Import / export backup</summary><button id="export-json">Export JSON</button><button id="import-json">Import JSON</button><input type="file" id="file-input" accept=".json,application/json"></details>
+</aside></div>
 </main>
+<div id="node-tooltip" role="tooltip" hidden><strong></strong><span></span></div>
 <script>
 (() => {
     "use strict";
@@ -334,7 +273,7 @@ hr {
     let nodes = [];
     let edges = [];
     let nextId = 1;
-    let mode = "add";
+    let mode = "select";
     let selectedId = null;
     let pendingId = null;
     let routeStartId = null;
@@ -435,12 +374,19 @@ hr {
         delete: document.getElementById("mode-delete"),
         route: document.getElementById("mode-route")
     };
+
     function setMode(newMode) {
         mode = newMode;
+        document.getElementById("mode-guide").textContent = ({add:"Add a point",connect:"Connect two points",select:"Select / Edit",delete:"Delete a point or connection",route:"Test a walking route"})[mode];
+        document.getElementById("inspector-help").textContent = mode === "add" ? "Choose a type and name, then click a walkable position on the map." : "Select an existing point to inspect or edit its properties.";
+        viewport.style.cursor = mode === "add" ? "crosshair" : "default";
+        if (mode === "add") { selectedId = null; nameInput.value = ""; facilityInput.value = ""; selectionInfo.textContent = "Ready to add a point."; }
+
         pendingId = null;
         routeStartId = null;
         Object.entries(modeButtons).forEach(
             ([key, button]) => {
+                button.setAttribute("aria-pressed", String(key === mode));
                 button.classList.toggle(
                     "active",
                     key === mode
@@ -448,11 +394,11 @@ hr {
             }
         );
         const messages = {
-            add: "Click the map to add a node.",
-            connect: "Click two nodes to connect them.",
+            add: "Choose point properties, then click the map where the point belongs.",
+            connect: "Step 1 of 2: select the first point on the map.",
             select: "Click or drag a node to edit it.",
             delete: "Click a node or connection to delete.",
-            route: "Click start node, then destination node."
+            route: "Step 1 of 2: select the starting point."
         };
         status.textContent = messages[mode];
         draw();
@@ -479,7 +425,9 @@ hr {
         nodes.push(node);
         resetRoute();
         selectNode(node.id);
-        status.textContent = `Added ${node.id}`;
+        status.textContent = `Added ${node.label || node.id}. Choose properties for the next point, or connect points.`;
+        nameInput.value = "";
+        facilityInput.value = "";
         draw();
     }
     // ==========================================
@@ -493,7 +441,7 @@ hr {
         nameInput.value = node.label || "";
         facilityInput.value = node.svg_id || "";
         selectionInfo.textContent =
-            `ID: ${node.id} | ` +
+            `${node.label || "Unnamed point"} | ID: ${node.id} | ` +
             `X: ${node.x} | ` +
             `Y: ${node.y} | ` +
             `Type: ${node.type}` +
@@ -503,22 +451,53 @@ hr {
         draw();
     }
     document.getElementById("update-node")
-        .addEventListener("click", () => {
-            if (!selectedId) {
-                status.textContent =
-                    "Select a node first.";
-                return;
-            }
-            const node = nodeById(selectedId);
-            if (!node) return;
-            node.type = typeInput.value;
-            node.label = nameInput.value.trim();
-            node.svg_id = facilityInput.value || null;
-            resetRoute();
-            selectNode(node.id);
-            status.textContent =
-                `Updated ${node.id}`;
-        });
+    .addEventListener("click", (event) => {
+
+        event.preventDefault();
+
+        console.log("Update button clicked");
+        console.log("Selected ID:", selectedId);
+
+        // Check selected node
+        if (!selectedId) {
+            alert("Please select a node first.");
+            return;
+        }
+
+        const node = nodeById(selectedId);
+
+        if (!node) {
+            alert("Selected node not found.");
+            return;
+        }
+
+        // Get updated values
+        const newLabel = nameInput.value.trim();
+        const newType = typeInput.value;
+        const newSvgId = facilityInput.value || null;
+
+        console.log("New label:", newLabel);
+
+        // Update existing node
+        node.label = newLabel;
+        node.type = newType;
+        node.svg_id = newSvgId;
+
+        // Reset previous route
+        resetRoute();
+
+        // Refresh map and selected information
+        selectNode(node.id);
+
+        console.log("Updated node:", node);
+
+        status.textContent =
+            `Updated ${node.id}. Please save the graph.`;
+
+        //alert("Node successfully updated!");
+        document.getElementById("save-graph").click();
+
+    });
     // ==========================================
     // 8. CONNECT NODES
     // ==========================================
@@ -539,7 +518,7 @@ hr {
         });
         resetRoute();
         status.textContent =
-            `Connected ${a} → ${b}`;
+            `Connection added: ${a} ↔ ${b}. Select another first point or save your work.`;
         draw();
     }
     // ==========================================
@@ -648,15 +627,16 @@ hr {
     // 11. NODE CLICK ACTION
     // ==========================================
     function handleNodeClick(id) {
+        
         if (mode === "delete") {
-            deleteNode(id);
+            if (confirm("Delete this point and all its connections?")) deleteNode(id);
             return;
         }
         if (mode === "connect") {
             if (!pendingId) {
                 pendingId = id;
                 status.textContent =
-                    `First node: ${id}. Select second node.`;
+                    `Step 2 of 2: ${nodeById(id)?.label || id} selected. Click the next connected point.`;
             } else {
                 connectNodes(pendingId, id);
                 pendingId = null;
@@ -669,7 +649,7 @@ hr {
                 routeStartId = id;
                 routePath = [];
                 status.textContent =
-                    `Start: ${id}. Select destination.`;
+                    `Step 2 of 2: ${nodeById(id)?.label || id} selected. Click the destination.`;
             } else {
                 const start = routeStartId;
                 routePath = shortestPath(
@@ -677,7 +657,7 @@ hr {
                     id
                 );
                 status.textContent = routePath.length
-                    ? `Route: ${routePath.join(" → ")}`
+                    ? `Route found through ${routePath.length} points. Follow the gold line to verify the path.`
                     : "No connected route found.";
                 routeStartId = null;
             }
@@ -689,7 +669,39 @@ hr {
     // ==========================================
     // 12. DRAW GRAPH
     // ==========================================
+    const labelMode = document.getElementById("label-mode");
+    labelMode.addEventListener("change", draw);
+    function findPoint() {
+        const query = document.getElementById("point-search").value.trim().toLowerCase();
+        if (!query) { status.textContent = "Enter a room name or point ID."; return; }
+        const exact = nodes.filter(n => n.id.toLowerCase() === query || n.label.toLowerCase() === query);
+        const matches = exact.length ? exact : nodes.filter(n => n.label.toLowerCase().includes(query));
+        if (matches.length !== 1) { status.textContent = matches.length ? "Several points match. Enter a more specific name or point ID." : "No matching point found."; return; }
+        setMode("select"); selectNode(matches[0].id);
+        const matrix = overlay.getScreenCTM();
+        if (matrix) { const pt = overlay.createSVGPoint(); pt.x=matches[0].x; pt.y=matches[0].y; const screen=pt.matrixTransform(matrix); const box=viewport.getBoundingClientRect(); offsetX += box.left + box.width/2-screen.x; offsetY += box.top + box.height/2-screen.y; renderView(); }
+        status.textContent = "Selected " + (matches[0].label || matches[0].id);
+    }
+    document.getElementById("find-point").addEventListener("click", findPoint);
+    document.getElementById("point-search").addEventListener("keydown", e => { if(e.key === "Enter") findPoint(); });
+    const nodeTooltip = document.getElementById("node-tooltip");
+    function hideTooltip() { nodeTooltip.hidden = true; }
+    function showTooltip(node, circle) {
+        const names = {corridor:"Corridor / Junction",door:"Room Entrance",stairs:"Stairs Entrance",lift:"Lift Entrance"};
+        nodeTooltip.querySelector("strong").textContent = node.label || "Unnamed point";
+        nodeTooltip.querySelector("span").textContent = node.id + " · " + (names[node.type] || node.type);
+        nodeTooltip.hidden = false;
+        const rect = circle.getBoundingClientRect();
+        const w = nodeTooltip.offsetWidth, h = nodeTooltip.offsetHeight;
+        nodeTooltip.style.left = Math.max(8, Math.min(window.innerWidth-w-8, rect.left+rect.width/2-w/2)) + "px";
+        nodeTooltip.style.top = Math.max(8, Math.min(window.innerHeight-h-8, rect.top-h-10 >= 8 ? rect.top-h-10 : rect.bottom+10)) + "px";
+    }
+    window.addEventListener("scroll", hideTooltip, true);
+    window.addEventListener("resize", hideTooltip);
+    document.addEventListener("keydown", e => { if(e.key === "Escape") hideTooltip(); });
     function draw() {
+        hideTooltip();
+        document.getElementById("update-node").disabled = !selectedId || mode !== "select";
         overlay.replaceChildren();
         const highlightedEdges = new Set();
         for (
@@ -714,17 +726,21 @@ hr {
             ].sort().join("|");
             const isRoute =
                 highlightedEdges.has(edgeKey);
+            const glow = createSvg("line", {x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:"#ffb719","stroke-width":isRoute?10:7,opacity:isRoute?.32:.18,"stroke-linecap":"round","data-edge-from":edge.from,"data-edge-to":edge.to,"pointer-events":"none"});
+            overlay.append(glow);
             const line = createSvg("line", {
                 x1: a.x,
                 y1: a.y,
                 x2: b.x,
                 y2: b.y,
                 stroke: isRoute
-                    ? "#E63946"
-                    : "#2474D2",
-                "stroke-width": isRoute ? 5 : 2.5,
+                    ? "#F4C44E"
+                    : "#b77b00",
+                "stroke-width": isRoute ? 4 : 2.5,
+                "stroke-dasharray": isRoute ? "9 5" : "6 4",
                 "stroke-linecap": "round",
                 opacity: 0.95,
+                "data-edge-from": edge.from, "data-edge-to": edge.to,
                 "pointer-events": "none"
             });
             overlay.append(line);
@@ -741,36 +757,44 @@ hr {
                 });
                 hit.addEventListener("click", event => {
                     event.stopPropagation();
-                    deleteEdge(edge);
+                    if (confirm("Delete this connection?")) deleteEdge(edge);
                 });
                 overlay.append(hit);
             }
         });
         // DRAW NODES
         nodes.forEach(node => {
-            const colors = {
-                corridor: "#2474D2",
-                door: "#20A66A",
-                stairs: "#8B5CF6",
-                lift: "#E89A25"
-            };
-            const active =
-                node.id === selectedId ||
-                node.id === pendingId ||
-                node.id === routeStartId;
-            const circle = createSvg("circle", {
-                cx: node.x,
-                cy: node.y,
-                r: active ? 7 : 5.5,
-                fill: colors[node.type] || "#2474D2",
-                stroke: active ? "#111" : "#fff",
-                "stroke-width": active ? 2.5 : 1.5,
-                class: "node"
+            const active = node.id === selectedId || node.id === pendingId || node.id === routeStartId;
+            const circle = createSvg("g", {
+                transform: `translate(${node.x} ${node.y})`,
+                class: "node", tabindex: 0, role: "button", "aria-label": `${node.label || node.id}, ${node.type}`
             });
+            const halo = createSvg("circle", {r:active?12:10,fill:"#ffb719","fill-opacity":.22,stroke:active?"#594000":"none","stroke-width":2,class:"node-halo"});
+            circle.append(halo);
+            if (node.type === "corridor") {
+                circle.append(createSvg("circle", {r:5,fill:"#ffb719",stroke:"#946300","stroke-width":1}));
+            } else {
+                circle.append(createSvg("path", {d:"M0 0 C-4 -6 -9 -11 -9 -17 A9 9 0 1 1 9 -17 C9 -11 4 -6 0 0Z",fill:"#ffb719",stroke:"#946300","stroke-width":1}));
+                if(node.type === "stairs") circle.append(createSvg("path", {d:"M-5 -13 H-1 V-17 H3 V-21 H6",fill:"none",stroke:"#24231e","stroke-width":1.8}));
+                else if(node.type === "lift") {
+                    circle.append(createSvg("rect", {x:-5,y:-23,width:10,height:12,rx:1,fill:"none",stroke:"#24231e","stroke-width":1.4}));
+                    circle.append(createSvg("path", {d:"M-2 -13 V-21 M-4 -19 L-2 -21 L0 -19 M2 -21 V-13 M0 -15 L2 -13 L4 -15",fill:"none",stroke:"#24231e","stroke-width":1}));
+                } else circle.append(createSvg("circle", {cy:-17,r:3.5,fill:"#24231e"}));
+            }
+            circle.append(createSvg("circle", {r:12,fill:"transparent"}));
+            circle.dataset.pointId = node.id;
+            circle.addEventListener("pointerenter", () => showTooltip(node, circle));
+            circle.addEventListener("pointerleave", hideTooltip);
+            circle.addEventListener("focus", () => showTooltip(node, circle));
+            circle.addEventListener("blur", hideTooltip);
+            circle.addEventListener("pointerdown", hideTooltip);
+            circle.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleNodeClick(node.id); } });
             // Node click
             circle.addEventListener("click", event => {
                 event.stopPropagation();
                 handleNodeClick(node.id);
+                const fresh = [...overlay.querySelectorAll(".node")].find(el => el.dataset.pointId === node.id);
+                if (fresh && mode !== "delete") showTooltip(node, fresh);
             });
             // Drag node in Select/Edit mode
             circle.addEventListener("pointerdown", event => {
@@ -801,8 +825,7 @@ hr {
                     resetRoute();
                     // Update existing visual elements
                     // without rebuilding the dragged circle.
-                    circle.setAttribute("cx", node.x);
-                    circle.setAttribute("cy", node.y);
+                    circle.setAttribute("transform", `translate(${node.x} ${node.y})`);
                     overlay.querySelectorAll(
                         "[data-node-label]"
                     ).forEach(label => {
@@ -813,11 +836,11 @@ hr {
                         ) {
                             label.setAttribute(
                                 "x",
-                                node.x + 8
+                                node.x + 13
                             );
                             label.setAttribute(
                                 "y",
-                                node.y - 8
+                                node.y - 12
                             );
                         }
                     });
@@ -865,6 +888,7 @@ hr {
                         );
                     }
                     selectNode(node.id);
+                    if (!moved) { const fresh = [...overlay.querySelectorAll(".node")].find(el => el.dataset.pointId === node.id); if (fresh) showTooltip(node, fresh); }
                     status.textContent = moved
                         ? `Moved ${node.id}`
                         : `Selected ${node.id}`;
@@ -884,8 +908,8 @@ hr {
             });
             overlay.append(circle);
             const label = createSvg("text", {
-                x: node.x + 8,
-                y: node.y - 8,
+                x: node.x + 13,
+                y: node.y - 12,
                 fill: "#111",
                 stroke: "#fff",
                 "stroke-width": 2.5,
@@ -895,9 +919,8 @@ hr {
                 "pointer-events": "none",
                 "data-node-label": node.id
             });
-            label.textContent =
-                node.label || node.id;
-            overlay.append(label);
+            label.textContent = labelMode.value === "ids" ? node.id : (node.label || node.id);
+            if (labelMode.value !== "selected") overlay.append(label);
         });
         // Attach edge IDs for live dragging.
         overlay.querySelectorAll("line").forEach(line => {
@@ -950,6 +973,7 @@ hr {
     // 14. ZOOM
     // ==========================================
     function renderView() {
+        hideTooltip();
         offsetX = clamp(
             offsetX,
             viewport.clientWidth * (1 - scale),
@@ -1159,6 +1183,7 @@ hr {
         }
     }
     saveButton.addEventListener("click", async () => {
+        console.log("Data being saved:", graphData());
         if (!confirm("Save this graph to the server?")) return;
         saveButton.disabled = true;
         try {
@@ -1182,7 +1207,7 @@ hr {
             const imported = JSON.parse(
                 await file.text()
             );
-            applyGraph(imported);
+            if (confirm("Replace the current workspace with this backup? Save afterward to publish it.")) applyGraph(imported);
         } catch (error) {
             status.textContent =
                 `Import failed: ${error.message}`;
@@ -1190,9 +1215,9 @@ hr {
         fileInput.value = "";
     });
     // ==========================================
-    // 17. INITIALIZE
+    // 18. INITIALIZE
     // ==========================================
-    setMode("add");
+    setMode("select");
     renderView();
     draw();
     viewport.style.pointerEvents = "none";

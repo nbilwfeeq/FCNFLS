@@ -41,3 +41,14 @@ $tmp = tempnam(dirname($file), 'graph-');
 if ($tmp === false) reply(500, ['error' => 'Data directory is not writable']);
 if (file_put_contents($tmp, json_encode($g, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) === false || !rename($tmp, $file)) { @unlink($tmp); reply(500, ['error' => 'Cannot save graph']); }
 reply(200, ['saved' => true]);
+clearstatcache(true, $file);
+
+reply(200, [
+    'saved' => true,
+    'file_path' => $file,
+    'file_exists' => file_exists($file),
+    'saved_data' => json_decode(
+        file_get_contents($file),
+        true
+    )
+]);

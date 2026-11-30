@@ -40,6 +40,94 @@
             "type": "door",
             "label": "MAKMAL MULTIMEDIA 2",
             "svg_id": null
+        },
+        {
+            "id": "n5",
+            "x": 188.91,
+            "y": 439.76,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n6",
+            "x": 449.09,
+            "y": 190.8,
+            "type": "corridor",
+            "label": "node 1",
+            "svg_id": "lift-1"
+        },
+        {
+            "id": "n7",
+            "x": 248.09,
+            "y": 381.6,
+            "type": "corridor",
+            "label": "connecting",
+            "svg_id": "restroom-1"
+        },
+        {
+            "id": "n8",
+            "x": 226.66,
+            "y": 355.07,
+            "type": "door",
+            "label": "Makmal Pengaturcaraan 1",
+            "svg_id": "restroom-1"
+        },
+        {
+            "id": "n9",
+            "x": 267.47,
+            "y": 406.09,
+            "type": "door",
+            "label": "Bilik Kuliah 5",
+            "svg_id": "restroom-1"
+        },
+        {
+            "id": "n10",
+            "x": 280.74,
+            "y": 350.99,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n11",
+            "x": 262.37,
+            "y": 323.44,
+            "type": "door",
+            "label": "MAKMAL PANGKALAN DATA 2",
+            "svg_id": null
+        },
+        {
+            "id": "n12",
+            "x": 304.2,
+            "y": 376.5,
+            "type": "door",
+            "label": "MAKMAL PANGKALAN DATA 1",
+            "svg_id": null
+        },
+        {
+            "id": "n13",
+            "x": 316,
+            "y": 276.75,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n14",
+            "x": 331.7,
+            "y": 302.96,
+            "type": "corridor",
+            "label": "CONNECTED NODE",
+            "svg_id": null
+        },
+        {
+            "id": "n15",
+            "x": 336.38,
+            "y": 328.72,
+            "type": "corridor",
+            "label": "CTH1",
+            "svg_id": null
         }
     ],
     "edges": [
@@ -50,6 +138,22 @@
         {
             "from": "n3",
             "to": "n4"
+        },
+        {
+            "from": "n5",
+            "to": "n6"
+        },
+        {
+            "from": "n8",
+            "to": "n9"
+        },
+        {
+            "from": "n11",
+            "to": "n10"
+        },
+        {
+            "from": "n10",
+            "to": "n12"
         }
     ]
 }
