@@ -1,12 +1,27 @@
 <?php
-session_start();
+
+/*if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}*/
+
+$_SESSION['navigation_token'] ??= bin2hex(random_bytes(32));
+$floor = filter_var($_GET['floor'] ?? '1', FILTER_VALIDATE_INT);
+
+if (!in_array($floor, [1, 2], true)) {
+    $floor = 1;
+}
+require_once dirname(__DIR__, 2) . '/admin/includes/init.php';
+if (session_status() === PHP_SESSION_NONE) session_start();
+$floor = filter_var($_GET['floor'] ?? '1', FILTER_VALIDATE_INT);
+if (!in_array($floor, [1, 2], true)) { http_response_code(400); exit('Invalid floor.'); }
+
 // Before public deployment, enforce your existing administrator authentication here.
 $_SESSION['navigation_token'] ??= bin2hex(random_bytes(32));
 /* FCNFLS - Level 1 Navigation Graph Editor */
-$svgFile = dirname(__DIR__, 2) . '/assets/images/maps/floor-1.svg';
+$svgFile = dirname(__DIR__, 2) . '/assets/images/maps/floor-' . $floor . '.svg';
 if (!is_file($svgFile)) {
     http_response_code(500);
-    exit('Level 1 SVG not found.');
+    exit('Level ' . $floor . ' SVG not found.');
 }
 $svgMarkup = file_get_contents($svgFile);
 if (preg_match(
@@ -16,6 +31,7 @@ if (preg_match(
     http_response_code(500);
     exit('Unsupported SVG content.');
 }
+require dirname(__DIR__, 2) . '/admin/includes/header.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -189,13 +205,24 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
 #graph-overlay .node:hover .node-halo,#graph-overlay .node:focus-visible .node-halo{stroke:#594000;stroke-width:2;opacity:1} #graph-overlay .node:focus-visible{outline:none}
 .node-label{pointer-events:none}.node-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#c3d0c5;font-size:13px}.node-tools select{padding:6px}.node-tools input{max-width:240px}.node-tools button{padding:7px 12px}
 #node-tooltip{position:fixed;z-index:1000;pointer-events:none;background:#131b17;color:#fff;border:1px solid #526858;border-radius:10px;padding:10px 14px;max-width:min(290px,calc(100vw - 16px));box-shadow:0 5px 20px #0004;overflow-wrap:anywhere;font-size:13px}#node-tooltip[hidden]{display:none}#node-tooltip strong{display:block;color:#f4c44e;margin-bottom:4px}#node-tooltip span{color:#c1d0c5;font-size:12px}
+
+:root{color-scheme:light;--gold:#ffb719;--panel:#fff;--muted:#68717d;--border:#e1e1e5;--ink:#15171a}
+body{background:#f3f3f5;color:var(--ink);font-family:Arial,system-ui,sans-serif;font-size:14px}
+.admin-bar{background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:20px 3%;gap:12px;min-height:76px}.breadcrumbs{display:flex;align-items:center;gap:14px;color:var(--muted)}.breadcrumbs strong{color:var(--ink)}.admin-brand{font-size:12px;font-weight:700;color:#986000;letter-spacing:.08em}
+main{max-width:none;padding:32px 2.85%}.studio-header{margin-bottom:28px}.studio-header h1{font-size:36px;letter-spacing:-1.3px;margin:12px 0}.eyebrow{color:#986000;letter-spacing:.15em}.floor-tag{background:white;color:var(--ink);border-radius:12px}.layout{grid-template-columns:minmax(0,1fr) 320px;gap:16px}.workspace,.panel{background:white;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:none}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}.summary-card{background:white;border:1px solid var(--border);border-radius:20px;padding:24px}.summary-icon{width:44px;height:44px;border-radius:14px;background:#fff0cc;color:#986000;display:grid;place-items:center;margin-bottom:18px}.summary-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.summary-card p{margin:0 0 8px}.summary-card strong{font-size:34px;line-height:1.2;color:var(--ink)}
+button,select,input,.toolbar button{background:white;color:var(--ink);border:1px solid var(--border);border-radius:11px;padding:12px;font-size:13px}button:hover{background:#f5f5f7}button.active,#save-graph{background:var(--gold);border-color:var(--gold);color:#171717;font-weight:600}button.active:hover,#save-graph:hover{background:#efa900}.danger-tool{color:#b42318}.guide{background:#fff8e7;border-left-color:var(--gold);margin:18px 0}.guide strong,.status{color:#875600}.guide p{color:#51432c}.tool-caption{color:var(--muted);font-weight:600}.map-bar{margin:18px 0 12px}.map-bar h2{font-size:17px}#viewport{border:1px solid var(--border);border-radius:12px;background:#f6f4ef}.node-tools{color:var(--muted)}.node-tools input{flex:1;min-width:120px}.legend{color:var(--muted)}.legend span[style]{color:#986000!important}.panel h2{font-size:21px;margin-top:8px}.panel label{color:#505762}.panel h3{color:var(--ink)}#selection-info{background:#f5f5f7;color:var(--ink);border:1px solid var(--border)}.panel hr{border-color:var(--border)}#node-tooltip{background:#fff;color:var(--ink);border-color:var(--border);box-shadow:0 6px 24px #0002}#node-tooltip strong{color:#875600}#node-tooltip span{color:var(--muted)}.save-note,summary{color:var(--muted)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.workspace,.panel{padding:16px}}@media(max-width:600px){main{padding:20px 12px}.studio-header h1{font-size:28px}.summary-grid{gap:8px}.summary-card{padding:12px;border-radius:12px}.summary-card strong{font-size:25px}.summary-card p{font-size:12px}.summary-icon{width:34px;height:34px;margin-bottom:10px}.admin-bar{padding:16px 12px}.admin-brand{font-size:10px}.tool-group button{white-space:normal}}
+
 </style>
 </head>
 <body>
+<!--<header class="admin-bar"><nav class="breadcrumbs" aria-label="Breadcrumb"><span>Admin</span><span aria-hidden="true">›</span><strong>Routes</strong></nav><span class="admin-brand">FCNFLS · MANAGEMENT</span></header>-->
 <main>
-<header class="studio-header"><div><div class="eyebrow">FCNFLS / ADMIN WORKSPACE</div><h1>Wayfinder Studio</h1><p>Build and verify walkable paths for indoor navigation.</p></div><div class="floor-tag">LEVEL 01 · Navigation graph</div></header>
+<header class="studio-header"><div><div class="eyebrow">FCNFLS · MANAGEMENT</div><h1>Route Management</h1><p>Manage navigation points, connections and indoor walking routes.</p></div><div class="floor-tag">LEVEL <?= sprintf("%02d", $floor) ?> · Navigation graph</div></header>
+ <section class="summary-grid" aria-label="Navigation summary"><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8 16 16 8"/></svg></div><p>Navigation Points</p><strong id="summary-nodes">0</strong></div><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 10 11 15 15 21 5"/><circle cx="4" cy="17" r="2"/><circle cx="21" cy="5" r="2"/></svg></div><p>Total Connections</p><strong id="summary-edges">0</strong></div><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div><p>Current Floor</p><strong id="summary-floor"><?= sprintf("%02d", $floor) ?></strong></div></section>
 <div class="layout">
 <section class="workspace" aria-label="Map editing workspace">
+<div class="map-bar"><label for="floor-select">Select floor</label><select id="floor-select"><option value="1" <?= $floor === 1 ? 'selected' : '' ?>>Level 1</option><option value="2" <?= $floor === 2 ? 'selected' : '' ?>>Level 2</option></select></div>
 <p class="tool-caption">Editing tools</p>
 <div class="tool-group toolbar">
 <button id="mode-select" class="active">1 · Select / Edit</button>
@@ -223,6 +250,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
 <script>
 (() => {
     "use strict";
+    const FLOOR = <?= json_encode($floor) ?>;
     const SVG_NS = "http://www.w3.org/2000/svg";
     const viewport = document.getElementById("viewport");
     const content = document.getElementById("map-content");
@@ -346,7 +374,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
         const ids = [...svg.querySelectorAll("[id]")]
             .map(element => element.id)
             .filter(id =>
-                /^(room|unavailable|restroom|stairs|lift)-\d+$/
+                /^(?:(room|unavailable|restroom|stairs|lift)-\d+|f2[_-].+)$/i
                     .test(id)
             );
         const unique = [...new Set(ids)].sort(
@@ -949,6 +977,8 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
         });
         counts.textContent =
             `${nodes.length} nodes · ${edges.length} edges`;
+        document.getElementById("summary-nodes").textContent = nodes.length;
+        document.getElementById("summary-edges").textContent = edges.length;
     }
     // ==========================================
     // 13. ADD NODE BY CLICKING MAP
@@ -1039,7 +1069,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
         .addEventListener("click", () => {
             const graph = {
                 version: 1,
-                floor: 1,
+                floor: FLOOR,
                 coordinate_system: "svg-viewbox",
                 viewBox: [
                     bounds.x,
@@ -1058,7 +1088,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
             const link = document.createElement("a");
             link.href = url;
             link.download =
-                "fcnfls-floor-1-navigation.json";
+                `fcnfls-floor-${FLOOR}-navigation.json`;
             document.body.append(link);
             link.click();
             link.remove();
@@ -1073,7 +1103,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
     // ==========================================
     function applyGraph(imported) {
             if (
-                imported.floor !== 1 ||
+                imported.floor !== FLOOR ||
                 !Array.isArray(imported.nodes) ||
                 !Array.isArray(imported.edges) ||
                 !Array.isArray(imported.viewBox) ||
@@ -1165,9 +1195,28 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
             draw();
     }
     const saveButton = document.getElementById("save-graph");
-    const endpoint = "../api/save-navigation.php";
+    const floorSelect = document.getElementById("floor-select");
+    let savedSnapshot = null;
+    let saving = false;
+    function hasChanges() {
+        return savedSnapshot !== null && JSON.stringify(graphData()) !== savedSnapshot;
+    }
+    floorSelect.addEventListener("change", () => {
+        if (saving || (hasChanges() && !confirm("Leave this floor without saving changes?"))) {
+            floorSelect.value = String(FLOOR);
+            return;
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set("floor", floorSelect.value);
+        savedSnapshot = null;
+        window.location.href = url.href;
+    });
+    window.addEventListener("beforeunload", event => {
+        if (hasChanges() || saving) { event.preventDefault(); event.returnValue = ""; }
+    });
+    const endpoint = "../api/save-navigation.php?floor=<?= $floor ?>";    
     function graphData() {
-        return {version: 1, floor: 1, coordinate_system: "svg-viewbox",
+        return {version: 1, floor: FLOOR, coordinate_system: "svg-viewbox",
             viewBox: [bounds.x, bounds.y, bounds.width, bounds.height], nodes, edges};
     }
     async function loadSavedGraph() {
@@ -1177,6 +1226,7 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
             if (!response.ok) throw new Error(result.error || "Load failed");
             if (result.graph) applyGraph(result.graph);
             else status.textContent = "No saved graph yet. Add nodes and save.";
+            savedSnapshot = JSON.stringify(graphData());
             saveButton.disabled = false;
         } catch (error) {
             status.textContent = "Load failed: " + error.message + ". Reload before saving.";
@@ -1186,13 +1236,19 @@ body{background:#131b17;color:#f5f5ef;font-family:system-ui,Arial,sans-serif}mai
         console.log("Data being saved:", graphData());
         if (!confirm("Save this graph to the server?")) return;
         saveButton.disabled = true;
+        saving = true;
+        floorSelect.disabled = true;
+        const payload = JSON.stringify(graphData());
         try {
-            const response = await fetch(endpoint, {method: "POST", headers: {"Content-Type": "application/json", "X-Navigation-Token": <?= json_encode($_SESSION['navigation_token']) ?>}, body: JSON.stringify(graphData())});
+            const response = await fetch(endpoint, {method: "POST", headers: {"Content-Type": "application/json", "X-Navigation-Token": <?= json_encode($_SESSION['navigation_token']) ?>}, body: payload});
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || "Save failed");
-            status.textContent = "Navigation graph saved to server.";
+        if (!response.ok) {
+            alert("Save failed: " + (result.error || response.status));
+            throw new Error(result.error || "Save failed");
+        }            savedSnapshot = payload;
+            status.textContent = `Level ${FLOOR} navigation graph saved to server.`;
         } catch (error) { status.textContent = "Save failed: " + error.message; }
-        finally { saveButton.disabled = false; }
+        finally { saving = false; floorSelect.disabled = false; saveButton.disabled = false; }
     });
     const fileInput =
         document.getElementById("file-input");
