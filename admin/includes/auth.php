@@ -10,7 +10,7 @@ require_once __DIR__
 
 function adminRequireAccess(): void
 {
-    global $pdo, $baseUrl;
+    global $pdo, $baseUrl, $language;
 
     header('Cache-Control: no-store');
 
@@ -20,6 +20,9 @@ function adminRequireAccess(): void
 
     $user = $service->currentUser();
 
+    // Redirect unauthenticated users
+    // to the unified login portal.
+
     if (!$user) {
 
         $reason = $hadSession
@@ -27,7 +30,7 @@ function adminRequireAccess(): void
             : 'login_required';
 
         $loginUrl = $baseUrl
-            . 'admin/login.php?reason='
+            . 'pages/login.php?reason='
             . $reason;
 
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
@@ -47,9 +50,14 @@ function adminRequireAccess(): void
 
             echo json_encode([
                 'success' => false,
-                'message' => 'Authentication required.',
+
+                'message' => $language === 'ms'
+                    ? 'Sila log masuk untuk meneruskan.'
+                    : 'Authentication required.',
+
                 'redirect' => $loginUrl
-            ]);
+
+            ], JSON_INVALID_UTF8_SUBSTITUTE);
 
             exit;
         }
@@ -59,6 +67,9 @@ function adminRequireAccess(): void
         exit;
     }
 
+    // Prevent students from accessing
+    // administrator-only pages.
+
     if ($user['role'] !== 'admin') {
 
         http_response_code(403);
@@ -67,6 +78,8 @@ function adminRequireAccess(): void
             '403 Forbidden. Administrator access required.'
         );
     }
+
+    // Verify administrator profile.
 
     $statement = $pdo->prepare(
         'SELECT admin_id
