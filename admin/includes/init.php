@@ -40,6 +40,7 @@ $adminTranslations = [
         'activity_logs' => 'Activity Logs',
         'settings' => 'Settings',
         'profile' => 'My Profile',
+        'road' => 'Add/Edit Route',
 
         'view_website' => 'View Website',
         'administrator' => 'Administrator',

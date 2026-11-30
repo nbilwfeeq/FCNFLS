@@ -25,6 +25,11 @@ $navigation = [
                 'page' => 'users',
                 'label' => 'users',
                 'icon' => 'users-round'
+            ],
+            [
+                'page' => '../navigation-update/admin/route-editor',
+                'label' => 'road',
+                'icon' => 'route'
             ]
         ]
     ],
