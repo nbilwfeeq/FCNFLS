@@ -1,0 +1,43 @@
+{
+    "version": 1,
+    "floor": 2,
+    "coordinate_system": "svg-viewbox",
+    "viewBox": [
+        0,
+        0,
+        1140,
+        665
+    ],
+    "nodes": [
+        {
+            "id": "n1",
+            "x": 564.62,
+            "y": 122.19,
+            "type": "lift",
+            "label": "LIFT BLOCK A",
+            "svg_id": null
+        },
+        {
+            "id": "n2",
+            "x": 271.84,
+            "y": 274.13,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n3",
+            "x": 309.11,
+            "y": 241.16,
+            "type": "door",
+            "label": "MAKMAL RANGKAIAN 1",
+            "svg_id": null
+        }
+    ],
+    "edges": [
+        {
+            "from": "n1",
+            "to": "n3"
+        }
+    ]
+}

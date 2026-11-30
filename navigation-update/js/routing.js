@@ -1,54 +1,86 @@
-function findRoute(startId, destinationId, navigationData) {
 
-    const graph = {};
+/* ==========================================
+   FCNFLS - MULTI-FLOOR NAVIGATION
+   ========================================== */
 
-    // Step 1: Register all nodes
-    navigationData.nodes.forEach(node => {
-        graph[node.id] = [];
+// ==========================================
+// 1. COMBINE FLOOR GRAPHS
+// ==========================================
+
+function combineFloorGraphs(floorGraphs) {
+
+    const nodes = [];
+    const edges = [];
+
+    floorGraphs.forEach(graph => {
+
+        const floor = graph.floor;
+
+        // Register nodes with unique IDs
+        graph.nodes.forEach(node => {
+
+            nodes.push({
+                ...node,
+                originalId: node.id,
+                id: `F${floor}_${node.id}`,
+                floor: floor
+            });
+
+        });
+
+        // Register existing floor connections
+        graph.edges.forEach(edge => {
+
+            edges.push({
+                ...edge,
+                from: `F${floor}_${edge.from}`,
+                to: `F${floor}_${edge.to}`,
+                type: "walking"
+            });
+
+        });
+
     });
 
-    if (!graph[startId] || !graph[destinationId]) {
-        return [];
-    }
+    // ==========================================
+    // CONNECT MATCHING LIFTS
+    // ==========================================
 
-    // Step 2: Register connections in both directions
-    navigationData.edges.forEach(edge => {
+    const lifts = nodes.filter(node =>
+        node.type === "lift" &&
+        node.label?.trim()
+    );
 
-        if (graph[edge.from] && graph[edge.to]) {
+    for (let i = 0; i < lifts.length; i++) {
 
-            graph[edge.from].push(edge.to);
-            graph[edge.to].push(edge.from);
+        for (let j = i + 1; j < lifts.length; j++) {
 
-        }
+            const liftA = lifts[i];
+            const liftB = lifts[j];
 
-    });
+            const sameLabel =
+                liftA.label.trim().toUpperCase() ===
+                liftB.label.trim().toUpperCase();
 
-    // Step 3: Start searching
-    const queue = [[startId]];
+            const differentFloor =
+                liftA.floor !== liftB.floor;
 
-    const visited = new Set([startId]);
+            if (sameLabel && differentFloor) {
 
-    // Step 4: Explore connected nodes
-    while (queue.length > 0) {
+                edges.push({
+                    from: liftA.id,
+                    to: liftB.id,
+                    type: "lift",
+                    weight: 100 * Math.abs(
+                        liftA.floor - liftB.floor
+                    )
+                });
 
-        const path = queue.shift();
-
-        const currentId = path[path.length - 1];
-
-        // Destination found
-        if (currentId === destinationId) {
-            return path;
-        }
-
-        const neighbors = graph[currentId];
-
-        for (const neighbor of neighbors) {
-
-            if (!visited.has(neighbor)) {
-
-                visited.add(neighbor);
-
-                queue.push([...path, neighbor]);
+                console.log(
+                    "Lift connected:",
+                    liftA.id,
+                    liftB.id
+                );
 
             }
 
@@ -56,11 +88,16 @@ function findRoute(startId, destinationId, navigationData) {
 
     }
 
-    // No connected route found
-    return [];
+    return {
+        nodes,
+        edges
+    };
+
 }
+
+
 // ==========================================
-// DIJKSTRA SHORTEST PATH ALGORITHM
+// 2. DIJKSTRA SHORTEST PATH
 // ==========================================
 
 function findRoute(startId, destinationId, navigationData) {
@@ -71,27 +108,23 @@ function findRoute(startId, destinationId, navigationData) {
     const unvisited = new Set();
     const nodeMap = {};
 
-    // Register all nodes
+    // Register nodes
     navigationData.nodes.forEach(node => {
 
         nodeMap[node.id] = node;
-
         graph[node.id] = [];
-
         distances[node.id] = Infinity;
-
         previous[node.id] = null;
-
         unvisited.add(node.id);
 
     });
 
-    // Validate start and destination
+    // Validate locations
     if (!nodeMap[startId] || !nodeMap[destinationId]) {
         return [];
     }
 
-    // Register connections and calculate distances
+    // Register connections
     navigationData.edges.forEach(edge => {
 
         const fromNode = nodeMap[edge.from];
@@ -99,11 +132,22 @@ function findRoute(startId, destinationId, navigationData) {
 
         if (!fromNode || !toNode) return;
 
-        // Calculate distance using SVG coordinates
-        const weight = Math.hypot(
-            toNode.x - fromNode.x,
-            toNode.y - fromNode.y
-        );
+        let weight;
+
+        // Use custom weight for lift connections
+        if (edge.type === "lift") {
+
+            weight = edge.weight ?? 100;
+
+        } else {
+
+            // Normal walking distance
+            weight = Math.hypot(
+                toNode.x - fromNode.x,
+                toNode.y - fromNode.y
+            );
+
+        }
 
         // Two-way connection
         graph[edge.from].push({
@@ -118,7 +162,6 @@ function findRoute(startId, destinationId, navigationData) {
 
     });
 
-    // Starting location
     distances[startId] = 0;
 
     while (unvisited.size > 0) {
@@ -138,15 +181,13 @@ function findRoute(startId, destinationId, navigationData) {
 
         }
 
-        // No reachable node
         if (currentId === null) break;
 
-        // Destination reached
         if (currentId === destinationId) break;
 
         unvisited.delete(currentId);
 
-        // Check neighboring nodes
+        // Explore neighbors
         for (const neighbor of graph[currentId]) {
 
             if (!unvisited.has(neighbor.node)) {
@@ -159,7 +200,6 @@ function findRoute(startId, destinationId, navigationData) {
             if (newDistance < distances[neighbor.node]) {
 
                 distances[neighbor.node] = newDistance;
-
                 previous[neighbor.node] = currentId;
 
             }
@@ -168,12 +208,12 @@ function findRoute(startId, destinationId, navigationData) {
 
     }
 
-    // Check whether destination is reachable
+    // No available route
     if (distances[destinationId] === Infinity) {
         return [];
     }
 
-    // Reconstruct shortest route
+    // Reconstruct route
     const route = [];
 
     let currentId = destinationId;
@@ -181,7 +221,6 @@ function findRoute(startId, destinationId, navigationData) {
     while (currentId !== null) {
 
         route.unshift(currentId);
-
         currentId = previous[currentId];
 
     }
@@ -189,11 +228,56 @@ function findRoute(startId, destinationId, navigationData) {
     console.log("Dijkstra route:", route);
 
     console.log(
-        "Total route distance:",
-        distances[destinationId],
-        "SVG units"
+        "Total route cost:",
+        distances[destinationId]
     );
 
     return route;
+
+}
+
+
+// ==========================================
+// 3. SEPARATE ROUTE INTO FLOOR SEGMENTS
+// ==========================================
+
+function splitRouteByFloor(route, navigationData) {
+
+    const segments = [];
+
+    const nodeMap = new Map(
+        navigationData.nodes.map(node => [
+            node.id,
+            node
+        ])
+    );
+
+    let currentSegment = null;
+
+    route.forEach(nodeId => {
+
+        const node = nodeMap.get(nodeId);
+
+        if (!node) return;
+
+        if (
+            !currentSegment ||
+            currentSegment.floor !== node.floor
+        ) {
+
+            currentSegment = {
+                floor: node.floor,
+                nodes: []
+            };
+
+            segments.push(currentSegment);
+
+        }
+
+        currentSegment.nodes.push(node);
+
+    });
+
+    return segments;
 
 }

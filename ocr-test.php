@@ -1,4 +1,3 @@
-
 <?php
 
 $svgFile = __DIR__ . '/assets/images/maps/floor-1.svg';
@@ -40,17 +39,19 @@ $svgMarkup = file_get_contents($svgFile);
 body{background:#131b17}header{border-bottom:1px solid var(--border);padding-bottom:20px}.brand{border-radius:4px 18px 4px 18px;background:#f4c44e;color:#18241d}header p{font-size:11px;letter-spacing:.15em;margin-top:4px}.step{border:1px solid var(--border);border-radius:5px;padding:10px 12px}.step.active{background:#f4c44e;color:#172019;border-color:#f4c44e}.card,.navigation-map-section{border-radius:6px 22px 6px 22px}.location{border-left-color:#a6e5ce;background:#15221c}button{border-radius:5px 14px 5px 14px}.secondary{background:#29372e;border-color:#526256}#map-container{border:2px solid #66766a;border-radius:5px 16px 5px 16px}.map-legend{padding:12px;background:#17231c;border-radius:8px}.route-key{display:inline-block;width:22px;height:8px;background:#f4c44e;border:1px solid #342b17;border-radius:4px;margin-right:6px}.checkpoint-label{font:700 6px system-ui,sans-serif;fill:#172019;text-anchor:middle;dominant-baseline:central}.map-tip{line-height:1.6}
 
 .beacon-ring{animation:beacon 2s ease-out infinite;transform-box:fill-box;transform-origin:center}.checkpoint-hit{cursor:pointer;pointer-events:all}.checkpoint-hit:focus-visible circle,.checkpoint-hit.selected circle{stroke:#087f75;stroke-width:3}.checkpoint-panel{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}.checkpoint-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.checkpoint-buttons button{width:auto;background:#29372e;color:white;border:1px solid #526256}.checkpoint-buttons button[aria-pressed=true]{background:var(--gold);color:#172019}.map-label{font:700 6px system-ui,sans-serif;fill:white;text-anchor:middle;paint-order:stroke;stroke-width:3;stroke-linejoin:round}@keyframes beacon{from{transform:scale(.7);opacity:.55}to{transform:scale(1.8);opacity:0}}@media(prefers-reduced-motion:reduce){.beacon-ring{animation:none;opacity:.25}}
-</style></head><body><div class="container">
+
+[hidden]{display:none!important}.mf-tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.mf-tabs button{width:auto;background:#29372e;color:white;border:1px solid #526256}.mf-tabs button[aria-pressed=true]{background:var(--gold);color:#172019}#mf-controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:center}#mf-controls label{flex:1;min-width:90px}#mf-controls input{display:block;width:100%;accent-color:var(--gold)}#mf-overview,#mf-level2{margin-top:18px;background:#f6f4ef;border-radius:12px;overflow:hidden;border:2px solid #66766a}.mf-stage{position:relative;aspect-ratio:1.15;--rotation:-12deg;--tilt:48deg;--zoom:1;--gap:34%;overflow:hidden;background:radial-gradient(ellipse at center,#fff,#e9e7df)}.mf-floor{position:absolute;left:50%;width:86%;padding:0;background:transparent;border:0;min-height:0;transform:translate(-50%,-50%) scale(var(--zoom)) rotateX(var(--tilt)) rotateZ(var(--rotation));filter:drop-shadow(0 5px 0 #b5a48f) drop-shadow(0 12px 8px #0003);border-radius:0}.mf-floor img{display:block;width:100%;height:auto}.mf-upper{top:calc(50% - var(--gap)/2);z-index:2}.mf-lower{top:calc(50% + var(--gap)/2);z-index:1}.mf-label{position:absolute;left:3%;background:#20332b;color:white;padding:5px 10px;border-radius:6px;font-size:12px;z-index:3;pointer-events:none}.mf-label-upper{top:calc(43% - var(--gap)/2)}.mf-label-lower{top:calc(43% + var(--gap)/2)}#mf-level2 img{display:block;width:100%}#mf-level2 p{color:#37483d;padding:12px}.mf-floor:focus-visible{outline:3px solid #b8860b}
+.map-zoom-tools{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.map-zoom-tools button{width:auto;min-width:44px}.map-zoom-tools output{min-width:58px;text-align:center}#map-container,#mf-level2 .level2-canvas{touch-action:none;cursor:grab}#mf-level2 .level2-canvas{aspect-ratio:1140/665;overflow:hidden}#mf-level2 .level2-canvas svg{display:block;width:100%;height:100%}.map-dragging{cursor:grabbing!important}</style></head><body><div class="container">
     <!-- EXISTING NAVBAR -->
 
 <?php //include __DIR__ . '/includes/navbar.php'; ?>
-<header><!--<img src="assets/images/branding/ftmk-white.png" alt="Description of the image" width="200" height="100"><!--<div class="brand" aria-hidden="true">W</div>--><div><h1>FCNFLS</h1><p>LEVEL 01</p></div></header>
+<header><!--<img src="assets/images/branding/ftmk-white.png" alt="Description of the image" width="200" height="100"><!--<div class="brand" aria-hidden="true">W</div>--><div><h1>FCNFLS</h1><p>MULTI-FLOOR NAVIGATION</p></div></header>
 <nav class="steps" aria-label="Navigation steps"><div class="step active">01 · Identify location</div><div class="step" id="step2">02 · Choose destination</div><div class="step" id="step3">03 · Get directions</div></nav>
 <main class="layout"><aside class="sidebar">
 <section class="card"><h2>1. Where are you?</h2><p>Upload a clear photo of a nearby room sign.</p><label for="imageInput">Room sign photo</label><input type="file" id="imageInput" accept="image/*"><img id="preview" alt="Uploaded room sign"><button id="scanButton" disabled>Locate from room sign</button><p id="status" aria-live="polite">Choose a photo to begin.</p><progress id="progressBar" value="0" max="100" aria-label="Recognition progress"></progress><div class="location"><span class="muted">Detected location</span><strong id="roomName">Not identified yet</strong><span id="floorLevel">--</span></div><p id="matchStatus" aria-live="polite"></p></section>
 <section class="card"><h2>2. Where are you going?</h2><label for="destinationSelect">Destination</label><select id="destinationSelect" disabled><option value="">Choose a destination</option></select><button id="routeButton" disabled>Find my path</button><p id="routeStatus" aria-live="polite"></p></section>
 <details class="card"><summary>Technical details</summary><p>Recognized text</p><div id="recognizedText">No text recognized yet.</div><div class="result-row">Node ID <strong id="nodeId">--</strong></div><div class="result-row">SVG X <strong id="coordinateX">--</strong></div><div class="result-row">SVG Y <strong id="coordinateY">--</strong></div></details>
-</aside><section class="navigation-map-section"><div class="map-header"><div><h2>Explore the faculty</h2><p>Level 1 · Indoor navigation</p></div><div class="map-actions"><button class="secondary" id="reset-map-view" type="button">Overview</button><button class="secondary" id="clear-route" type="button">Clear route</button></div></div><div id="map-container"><?= $svgMarkup ?></div><div class="map-legend"><span><i class="dot" style="background:#087f75;border:1px solid white"></i>Starting location</span><span><i class="dot" style="background:#a23b58"></i>Destination</span><span><i class="route-key"></i>Follow the gold trail</span></div><p class="map-tip">Identify your location, select a destination, then follow the highlighted route. Numbered checkpoints mark selected turns, not live progress. Your location is based on the scanned sign, not live tracking.</p><section id="checkpoint-panel" class="checkpoint-panel" hidden><h2>Route checkpoints</h2><p class="muted">Select a point to inspect it. This does not update your location.</p><div id="checkpoint-buttons" class="checkpoint-buttons"></div><p id="checkpoint-info" aria-live="polite"></p></section></section></main></div>
+</aside><section class="navigation-map-section"><div class="map-header"><div><h2>Explore the faculty</h2><p id="viewer-caption">Level 1 · Indoor navigation</p></div><div class="map-actions"><button class="secondary" id="reset-map-view" type="button">Overview</button><button class="secondary" id="clear-route" type="button">Clear route</button></div></div><div class="mf-tabs" aria-label="Map view"><button type="button" data-view="3d">3D overview</button><button type="button" data-view="1" aria-pressed="true">Level 1</button><button type="button" data-view="2">Level 2</button></div><div class="map-zoom-tools" id="map-zoom-tools"><button type="button" class="secondary" id="zoom-minus" aria-label="Zoom out">−</button><output id="zoom-percent">100%</output><button type="button" class="secondary" id="zoom-plus" aria-label="Zoom in">+</button><button type="button" class="secondary" id="zoom-fit">Fit map</button><span class="muted">Scroll or pinch to zoom · Drag to move</span></div><div id="mf-controls" hidden><label>Rotation <input id="mf-rotation" type="range" min="-35" max="35" value="-12"></label><label>Tilt <input id="mf-tilt" type="range" min="20" max="65" value="48"></label><label>Zoom <input id="mf-zoom" type="range" min="70" max="130" value="100"></label><label>Floor gap <input id="mf-gap" type="range" min="24" max="48" value="34"></label><button type="button" id="mf-reset" class="secondary">Reset 3D</button></div><div id="mf-overview" hidden><div class="mf-stage"><button class="mf-floor mf-upper" type="button" data-view="2" aria-label="Open Level 2"><img src="assets/images/maps/floor-2.svg" alt="Level 2 floor plan"></button><button class="mf-floor mf-lower" type="button" data-view="1" aria-label="Open Level 1"><img src="assets/images/maps/floor-1.svg" alt="Level 1 floor plan"></button><span class="mf-label mf-label-upper">LEVEL 2</span><span class="mf-label mf-label-lower">LEVEL 1</span></div></div><div id="mf-level2" hidden><div class="level2-canvas"><svg viewBox="0 0 1140 665" aria-label="Level 2 floor plan"><image href="assets/images/maps/floor-2.svg" width="1140" height="665"/></svg></div><p>Follow the highlighted route on Level 2.</p></div><div id="map-container"><?= $svgMarkup ?></div><div class="map-legend"><span><i class="dot" style="background:#087f75;border:1px solid white"></i>Starting location</span><span><i class="dot" style="background:#a23b58"></i>Destination</span><span><i class="route-key"></i>Follow the gold trail</span></div><p class="map-tip">Identify your location, select a destination, then follow the highlighted route. Numbered checkpoints mark selected turns, not live progress. Your location is based on the scanned sign, not live tracking.</p><section id="checkpoint-panel" class="checkpoint-panel" hidden><h2>Route checkpoints</h2><p class="muted">Select a point to inspect it. This does not update your location.</p><div id="checkpoint-buttons" class="checkpoint-buttons"></div><p id="checkpoint-info" aria-live="polite"></p></section></section></main></div>
 <script src="navigation-update/js/routing.js"></script>
 <script>
 
@@ -67,7 +68,69 @@ const destinationSelect = document.getElementById("destinationSelect");
 const routeButton = document.getElementById("routeButton");
 const routeStatus = document.getElementById("routeStatus");
 const mapSvg = document.querySelector("#map-container svg");
+function getFloorSvg(floor) {
+
+    if (Number(floor) === 1) {
+
+        return document.querySelector(
+            "#map-container svg"
+        );
+
+    }
+
+    if (Number(floor) === 2) {
+
+        return document.querySelector(
+            "#mf-level2 svg"
+        );
+
+    }
+
+    return null;
+
+}
 const originalViewBox = mapSvg ? Array.from([mapSvg.viewBox.baseVal.x, mapSvg.viewBox.baseVal.y, mapSvg.viewBox.baseVal.width, mapSvg.viewBox.baseVal.height]) : [0,0,1140,665];
+
+function setMapView(view) {
+
+    document.getElementById("map-zoom-tools").hidden =
+        view === "3d";
+
+    document.getElementById("map-container").hidden =
+        view !== "1";
+
+    document.getElementById("mf-level2").hidden =
+        view !== "2";
+
+    document.getElementById("mf-overview").hidden =
+        view !== "3d";
+
+    document.getElementById("mf-controls").hidden =
+        view !== "3d";
+
+    document.querySelectorAll(".mf-tabs button")
+        .forEach(b => {
+            b.setAttribute(
+                "aria-pressed",
+                String(b.dataset.view === view)
+            );
+        });
+
+    document.getElementById("viewer-caption").textContent =
+        view === "3d"
+            ? "3D overview · Explore both floors"
+            : view === "2"
+                ? "Level 2 · Indoor navigation"
+                : "Level 1 · Indoor navigation";
+
+}
+
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setMapView(b.dataset.view)));
+const stage = document.querySelector(".mf-stage");
+const controls = [["rotation","deg",-12],["tilt","deg",48],["zoom","",100],["gap","%",34]];
+function update3D(){ controls.forEach(([name,unit]) => {const v=Number(document.getElementById("mf-"+name).value);stage.style.setProperty("--"+name,(name==="zoom"?v/100:v)+unit);}); }
+controls.forEach(([name])=>document.getElementById("mf-"+name).addEventListener("input",update3D));
+document.getElementById("mf-reset").addEventListener("click",()=>{controls.forEach(([name,unit,value])=>document.getElementById("mf-"+name).value=value);update3D();});
 const checkpointPanel = document.getElementById("checkpoint-panel");
 const checkpointButtons = document.getElementById("checkpoint-buttons");
 const checkpointInfo = document.getElementById("checkpoint-info");
@@ -89,14 +152,32 @@ function addCheckpointButton(label, description) {
     checkpointButtons.appendChild(button);
     return index;
 }
+
 function clearRoute() {
-    checkpointPanel.hidden=true; checkpointButtons.replaceChildren(); checkpointInfo.textContent="";
-    mapSvg?.querySelector("#navigation-route")?.remove();
-    mapSvg?.querySelector("#destination-marker")?.remove();
+
+    checkpointPanel.hidden = true;
+    checkpointButtons.replaceChildren();
+    checkpointInfo.textContent = "";
+
+    [1, 2].forEach(floor => {
+
+        const svg = getFloorSvg(floor);
+
+        if (!svg) return;
+
+        svg.querySelector("#navigation-route")?.remove();
+
+        svg.querySelector("#destination-marker")?.remove();
+
+    });
+
     routeStatus.textContent = "";
-    document.getElementById("step3").classList.remove("active");
-    if (mapSvg) animateViewBox(mapSvg, originalViewBox);
+
+    document.getElementById("step3")
+        .classList.remove("active");
+
 }
+
 function resetLocationState() {
     currentNode = null;
     savedNavigationData = null;
@@ -108,7 +189,8 @@ function resetLocationState() {
     clearRoute();
 }
 document.getElementById("reset-map-view").addEventListener("click", () => {
-    if (mapSvg) animateViewBox(mapSvg, originalViewBox);
+    if (!document.getElementById("mf-overview").hidden) document.getElementById("mf-reset").click();
+    else document.getElementById("zoom-fit").click();
 });
 document.getElementById("clear-route").addEventListener("click", clearRoute);
 
@@ -174,40 +256,61 @@ function clearLocation() {
 }
 
 // Retrieve saved navigation graph
+
 async function loadNavigationData() {
 
-    const jsonPath = "navigation-update/data/floor-1-navigation.json";
+    const floors = [1, 2];
 
-    const fullURL = new URL(
-        jsonPath,
-        window.location.href
-    ).href;
+    const floorGraphs = await Promise.all(
 
-    console.log("Loading JSON from:", fullURL);
+        floors.map(async floor => {
 
-    const response = await fetch(fullURL, {
-        cache: "no-store"
-    });
+            const jsonPath =
+                `navigation-update/data/floor-${floor}-navigation.json`;
 
-    console.log("HTTP Status:", response.status);
+            const response = await fetch(jsonPath, {
+                cache: "no-store"
+            });
 
-    if (!response.ok) {
-        throw new Error(
-            "HTTP " + response.status +
-            " | URL: " + fullURL
-        );
-    }
+            if (!response.ok) {
 
-    const data = await response.json();
+                throw new Error(
+                    `Unable to load Level ${floor}: HTTP ${response.status}`
+                );
 
-    console.log("Loaded JSON:", data);
+            }
 
-    if (!Array.isArray(data.nodes)) {
-        throw new Error("Invalid navigation JSON.");
-    }
+            const data = await response.json();
 
-    return data;
+            if (
+                !Array.isArray(data.nodes) ||
+                !Array.isArray(data.edges) ||
+                data.floor !== floor
+            ) {
+
+                throw new Error(
+                    `Invalid navigation data for Level ${floor}`
+                );
+
+            }
+
+            console.log(`Level ${floor} loaded:`, data);
+
+            return data;
+
+        })
+
+    );
+
+    // Combine both floor graphs using routing.js
+    const combinedGraph = combineFloorGraphs(floorGraphs);
+
+    console.log("Combined navigation graph:", combinedGraph);
+
+    return combinedGraph;
+
 }
+
 
 // Find matching room using saved node labels
 function findMatchingNodes(text, navigationData) {
@@ -340,11 +443,14 @@ scanButton.addEventListener("click", async function () {
             savedNavigationData = navigationData;
 
             displayLocation(
-                matches[0],
-                navigationData.floor
+                currentNode,
+                currentNode.floor
             );
-            populateDestinations(navigationData);
-            showUserLocation(matches[0]);
+
+        populateDestinations(navigationData);
+        setMapView(String(currentNode.floor));
+        showUserLocation(currentNode);
+
             status.textContent = "Location identified. Choose your destination next.";
             destinationSelect.disabled = false;
             document.getElementById("step2").classList.add("active");
@@ -443,15 +549,21 @@ routeButton.addEventListener("click", () => {
 
     // Display generated route
     routeStatus.textContent =
-        "Route ready. Follow the red path to your destination.";
+        "Route ready. Follow the gold path to your destination.";
     document.getElementById("step3").classList.add("active");
 
     console.log("Current location:", currentNode.id);
     console.log("Destination:", destinationId);
     console.log("Generated route:", route);
     // Display navigation route on SVG
-    drawRoute(route, savedNavigationData);
-    autoZoomToRoute(route, savedNavigationData);
+    const segments = splitRouteByFloor(
+        route,
+        savedNavigationData
+    );
+
+    console.log("Floor route segments:", segments);
+
+    displayMultiFloorRoute(segments);
 
 });
 
@@ -565,7 +677,7 @@ function animateViewBox(svg, targetViewBox) {
 
 function showUserLocation(node) {
 
-    const svg = document.querySelector("#map-container svg");
+    const svg = getFloorSvg(node.floor ?? 1);
 
     if (!svg) {
         console.error("SVG map not found.");
@@ -611,11 +723,7 @@ function populateDestinations(navigationData) {
     destinationSelect.innerHTML =
         '<option value="">-- Select Destination --</option>';
 
-    const rooms = navigationData.nodes.filter(node =>
-        node.type === "door" &&
-        node.label &&
-        node.id !== currentNode?.id
-    );
+    const rooms = navigationData.nodes.filter(node => node.type === "door" && node.label && node.id !== currentNode?.id);
 
     rooms.sort((a, b) =>
         a.label.localeCompare(b.label)
@@ -626,14 +734,196 @@ function populateDestinations(navigationData) {
         const option = document.createElement("option");
 
         option.value = room.id;
-        option.textContent = room.label;
-
+        option.textContent = `${room.label} — Level ${room.floor}`;
         destinationSelect.appendChild(option);
 
     });
 
     routeButton.disabled = true;
 }
+
+function update3DRoute() {
+
+    const floors = [
+        { floor: 1, selector: ".mf-lower" },
+        { floor: 2, selector: ".mf-upper" }
+    ];
+
+    floors.forEach(({ floor, selector }) => {
+
+        const source = getFloorSvg(floor);
+        const target = document.querySelector(selector);
+
+        if (!source || !target) return;
+
+        const clonedSvg = source.cloneNode(true);
+
+        // Display the entire floor in 3D
+        clonedSvg.setAttribute(
+            "viewBox",
+            "0 0 1140 665"
+        );
+
+        clonedSvg.style.width = "100%";
+        clonedSvg.style.height = "auto";
+        clonedSvg.style.display = "block";
+        clonedSvg.style.pointerEvents = "none";
+
+        // Prevent duplicate SVG IDs
+        const prefix = `overview-f${floor}-`;
+        const ids = new Map();
+
+        clonedSvg.querySelectorAll("[id]").forEach(el => {
+            ids.set(el.id, prefix + el.id);
+            el.id = prefix + el.id;
+        });
+
+        clonedSvg.querySelectorAll("*").forEach(el => {
+            Array.from(el.attributes).forEach(attr => {
+                let value = attr.value;
+
+                ids.forEach((newId, oldId) => {
+                    value = value.replaceAll(
+                        `url(#${oldId})`,
+                        `url(#${newId})`
+                    );
+
+                    if (value === `#${oldId}`) {
+                        value = `#${newId}`;
+                    }
+                });
+
+                if (value !== attr.value) {
+                    el.setAttribute(attr.name, value);
+                }
+            });
+        });
+
+        target.replaceChildren(clonedSvg);
+
+    });
+
+}
+
+function displayMultiFloorRoute(segments) {
+
+    clearRoute();
+
+    segments.forEach((segment, index) => {
+
+        const svg = getFloorSvg(segment.floor);
+
+        if (!svg) return;
+
+        const isLast = index === segments.length - 1;
+
+        const points = segment.nodes.map(node =>
+            `${node.x},${node.y}`
+        ).join(" ");
+
+        const group = svgElement("g", {
+            id: "navigation-route",
+            "pointer-events": "none"
+        });
+
+        // Draw route outline and gold trail
+        for (const [color, width] of [
+            ["#342B17", 8],
+            ["#F4C44E", 5]
+        ]) {
+
+            const line = svgElement("polyline", {
+                points: points,
+                fill: "none",
+                stroke: color,
+                "stroke-width": width,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+                pathLength: 100,
+                class: "route-reveal"
+            });
+
+            group.appendChild(line);
+
+        }
+
+        svg.appendChild(group);
+
+        // Last node on this floor
+        const end = segment.nodes.at(-1);
+
+        const marker = svgElement("g", {
+            id: "destination-marker"
+        });
+
+        const color = isLast ? "#A23B58" : "#3575BF";
+
+        marker.appendChild(svgElement("circle", {
+            cx: end.x,
+            cy: end.y,
+            r: 8,
+            fill: color,
+            stroke: "white",
+            "stroke-width": 2
+        }));
+
+        const label = svgElement("text", {
+            x: end.x,
+            y: end.y - 14,
+            class: "map-label",
+            stroke: color
+        });
+
+        label.textContent = isLast
+            ? "DESTINATION"
+            : `TAKE LIFT TO LEVEL ${segments[index + 1].floor}`;
+
+        marker.appendChild(label);
+
+        svg.appendChild(marker);
+
+    });
+
+    // Show the user's actual starting location
+    showUserLocation(currentNode);
+
+    // Open the starting floor
+    const involvedFloors = new Set(
+        segments.map(segment => segment.floor)
+    );
+
+    if (involvedFloors.size > 1) {
+
+        update3DRoute();
+        setMapView("3d");
+
+    } else {
+
+        setMapView(String(segments[0].floor));
+
+    }
+
+    // Display navigation instructions
+    if (segments.length > 1) {
+
+        routeStatus.textContent =
+            `Walk to the lift on Level ${segments[0].floor}, ` +
+            `then continue to Level ${segments[1].floor}. ` +
+            `Select the Level ${segments[1].floor} tab ` +
+            `to view the remaining route.`;
+
+    } else {
+
+        routeStatus.textContent =
+            "Follow the gold path to your destination.";
+
+    }
+
+    document.getElementById("step3")
+        .classList.add("active");
+
+}
+
 function drawRoute(route, navigationData) {
 
     const svg = document.querySelector("#map-container svg");
@@ -744,5 +1034,33 @@ function drawRoute(route, navigationData) {
     // Display current location above route
     showUserLocation(routeNodes[0]);
 }
+
+// Manual 2D zoom and pan. Level 1 retains its original SVG and route overlays.
+(() => {
+ const level2 = document.querySelector('#mf-level2 svg');
+ const maps = [mapSvg, level2].filter(Boolean);
+ const bases = new Map(maps.map(svg => [svg, Array.from(svg.getAttribute('viewBox').trim().split(/[ ,]+/), Number)]));
+ const active = () => document.getElementById('mf-level2').hidden ? mapSvg : level2;
+ const box = svg => {const v=svg.viewBox.baseVal;return [v.x,v.y,v.width,v.height];};
+ const stop = () => {if(zoomAnimationFrame!==null){cancelAnimationFrame(zoomAnimationFrame);zoomAnimationFrame=null;}};
+ const update = () => {const svg=active();if(svg)document.getElementById('zoom-percent').value=Math.round(bases.get(svg)[2]/box(svg)[2]*100)+'%';};
+ const point = (svg,x,y) => new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+ const write = (svg,v) => {stop();svg.setAttribute('viewBox',v.join(' '));update();};
+ function zoom(svg,factor,p){const v=box(svg), b=bases.get(svg);const w=Math.max(b[2]/8,Math.min(b[2],v[2]/factor));const r=w/v[2];write(svg,[p.x+(v[0]-p.x)*r,p.y+(v[1]-p.y)*r,w,v[3]*r]);}
+ function centerZoom(f){const svg=active(),v=box(svg);zoom(svg,f,{x:v[0]+v[2]/2,y:v[1]+v[3]/2});}
+ document.getElementById('zoom-plus').onclick=()=>centerZoom(1.25);
+ document.getElementById('zoom-minus').onclick=()=>centerZoom(.8);
+ document.getElementById('zoom-fit').onclick=()=>{const svg=active();write(svg,bases.get(svg));};
+ maps.forEach(svg=>{
+  new MutationObserver(update).observe(svg,{attributes:true,attributeFilter:['viewBox']});
+  svg.addEventListener('wheel',e=>{e.preventDefault();zoom(svg,Math.exp(-e.deltaY*.002),point(svg,e.clientX,e.clientY));},{passive:false});
+  const pointers=new Map();
+  svg.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.checkpoint-hit'))return;stop();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);svg.parentElement.classList.add('map-dragging');});
+  svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=[...pointers.values()];pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const now=[...pointers.values()];if(now.length>2)return;const mid=a=>({x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length});const a=mid(old),b=mid(now);const pa=point(svg,a.x,a.y),pb=point(svg,b.x,b.y);const v=box(svg);write(svg,[v[0]+pa.x-pb.x,v[1]+pa.y-pb.y,v[2],v[3]]);if(now.length===2){const dist=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(dist(old)>0&&dist(now)>0)zoom(svg,dist(now)/dist(old),point(svg,b.x,b.y));}});
+  const end=e=>{pointers.delete(e.pointerId);if(!pointers.size)svg.parentElement.classList.remove('map-dragging');};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>svg.addEventListener(n,end));
+ });
+ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',update));update();
+})();
 </script>
 </body></html>

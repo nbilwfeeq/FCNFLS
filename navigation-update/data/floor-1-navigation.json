@@ -54,7 +54,7 @@
             "x": 449.09,
             "y": 190.8,
             "type": "corridor",
-            "label": "node 1",
+            "label": "nodeS",
             "svg_id": "lift-1"
         },
         {
@@ -128,6 +128,22 @@
             "type": "corridor",
             "label": "CTH1",
             "svg_id": null
+        },
+        {
+            "id": "n16",
+            "x": 566.94,
+            "y": 138.51,
+            "type": "lift",
+            "label": "LIFT BLOCK A",
+            "svg_id": null
+        },
+        {
+            "id": "n17",
+            "x": 590.91,
+            "y": 135.78,
+            "type": "lift",
+            "label": "lift edit",
+            "svg_id": null
         }
     ],
     "edges": [
@@ -154,6 +170,26 @@
         {
             "from": "n10",
             "to": "n12"
+        },
+        {
+            "from": "n16",
+            "to": "n6"
+        },
+        {
+            "from": "n10",
+            "to": "n14"
+        },
+        {
+            "from": "n14",
+            "to": "n6"
+        },
+        {
+            "from": "n10",
+            "to": "n7"
+        },
+        {
+            "from": "n12",
+            "to": "n11"
         }
     ]
 }
