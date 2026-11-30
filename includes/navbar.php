@@ -32,12 +32,85 @@ $navbarInitial = mb_strtoupper(
 );
 
 // ==========================================
+// STUDENT PROFILE DATA
+// ==========================================
+
+$navbarProfileImage = null;
+
+if ($isStudentLoggedIn) {
+
+    try {
+
+        $navbarProfileStatement = $pdo->prepare(
+            'SELECT
+                fullname,
+                CASE
+                    WHEN profile_image_data IS NOT NULL
+                    THEN 1
+                    ELSE 0
+                END AS has_profile_image
+            FROM students
+            WHERE user_id = :user_id
+            LIMIT 1'
+        );
+
+        $navbarProfileStatement->execute([
+            'user_id' => $navbarUser['user_id']
+        ]);
+
+        $navbarStudent = $navbarProfileStatement->fetch(
+            PDO::FETCH_ASSOC
+        );
+
+        if ($navbarStudent) {
+
+            $navbarNameParts = preg_split(
+                '/\s+/u',
+                trim($navbarStudent['fullname']),
+                -1,
+                PREG_SPLIT_NO_EMPTY
+            );
+
+            $navbarInitial = '';
+
+            foreach (
+                array_slice($navbarNameParts ?: [], 0, 2)
+                as $navbarNamePart
+            ) {
+
+                $navbarInitial .= mb_strtoupper(
+                    mb_substr($navbarNamePart, 0, 1)
+                );
+            }
+
+            $navbarInitial = $navbarInitial ?: 'S';
+
+            if ($navbarStudent['has_profile_image']) {
+
+                $navbarProfileImage =
+                    $baseUrl . 'pages/profile-image.php';
+            }
+        }
+
+    } catch (PDOException $exception) {
+
+        error_log(
+            'FCNFLS navbar profile error: '
+            . $exception->getMessage()
+        );
+    }
+}
+
+// ==========================================
 // CURRENT PAGE
 // ==========================================
 
 $currentPage = basename(
     $_SERVER['SCRIPT_NAME'] ?? 'index.php'
 );
+
+$navbarProfileActive =
+    $currentPage === 'profile.php';
 
 // ==========================================
 // LANGUAGE URL
@@ -49,8 +122,10 @@ if (!function_exists('fcnflsNavbarLanguageUrl')) {
         string $targetLanguage
     ): string {
 
+        global $baseUrl;
+
         $requestUri = $_SERVER['REQUEST_URI']
-            ?? '/dashboard/FCNFLS/index.php';
+            ?? $baseUrl . 'index.php';
 
         $path = parse_url(
             $requestUri,
@@ -75,12 +150,11 @@ if (!function_exists('fcnflsNavbarLanguageUrl')) {
                 : 'en';
 
         $safePath = is_string($path)
-            && str_starts_with(
-                $path,
-                '/dashboard/FCNFLS/'
-            )
+            && str_starts_with($path, $baseUrl)
+            && !str_starts_with($path, '//')
+
                 ? $path
-                : '/dashboard/FCNFLS/index.php';
+                : $baseUrl . 'index.php';
 
         return $safePath
             . '?'
@@ -126,6 +200,10 @@ $studentAccountLabel = $language === 'ms'
     ? 'Akaun Pelajar'
     : 'Student Account';
 
+$navbarProfileLabel = $language === 'ms'
+    ? 'Profil Saya'
+    : 'My Profile';
+
 $adminConsoleLabel = $language === 'ms'
     ? 'Konsol Pentadbir'
     : 'Admin Console';
@@ -170,6 +248,10 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
 <style>
 
+    /* ==========================================
+       ACCOUNT DROPDOWN
+       ========================================== */
+
     .navbar-account {
         position: relative;
     }
@@ -185,10 +267,29 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         color: #171717;
         cursor: pointer;
         list-style: none;
+
+        transition:
+            background-color .2s ease,
+            border-color .2s ease,
+            box-shadow .2s ease;
+    }
+
+    .navbar-account summary:hover {
+        border-color: #FAB61A;
     }
 
     .navbar-account summary::-webkit-details-marker {
         display: none;
+    }
+
+    .navbar-account summary:focus-visible {
+        outline: 2px solid #FAB61A;
+        outline-offset: 3px;
+    }
+
+    .navbar-account[open] summary {
+        border-color: #FAB61A;
+        box-shadow: 0 0 0 3px rgba(250, 182, 26, .1);
     }
 
     .dark .navbar-account summary {
@@ -197,52 +298,155 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         color: #FFFFFF;
     }
 
+    .dark .navbar-account summary:hover,
+    .dark .navbar-account[open] summary {
+        border-color: #FAB61A;
+    }
+
+    /* ==========================================
+       ACCOUNT AVATAR
+       ========================================== */
+
     .navbar-account-avatar {
+        position: relative;
+
         display: inline-flex;
         align-items: center;
         justify-content: center;
+
         width: 32px;
         height: 32px;
+
         flex-shrink: 0;
+
+        overflow: hidden;
+        isolation: isolate;
+
         border-radius: 50%;
+
         background: #FAB61A;
         color: #171717;
+
         font-size: 12px;
         font-weight: 800;
     }
 
+    .navbar-account-avatar img {
+        position: absolute;
+        inset: 0;
+
+        display: block;
+
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+        object-position: center;
+
+        border-radius: inherit;
+    }
+
+    .navbar-account-avatar [hidden] {
+        display: none !important;
+    }
+
+    .navbar-account-avatar [data-profile-initials] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: 100%;
+
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: -.3px;
+    }
+
+    /* ==========================================
+       ACCOUNT NAME
+       ========================================== */
+
     .navbar-account-name {
         max-width: 95px;
+
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
+
         font-size: 12px;
         font-weight: 600;
     }
 
+    .navbar-account-chevron {
+        flex-shrink: 0;
+
+        transition: transform .2s ease;
+    }
+
+    .navbar-account[open]
+    .navbar-account-chevron {
+        transform: rotate(180deg);
+    }
+
+    /* ==========================================
+       ACCOUNT MENU
+       ========================================== */
+
     .navbar-account-menu {
         position: absolute;
+
         top: calc(100% + 12px);
         right: 0;
+
         z-index: 60;
+
         width: 230px;
         padding: 8px;
+
         border: 1px solid #E5E5E7;
         border-radius: 16px;
+
         background: #FFFFFF;
         color: #171717;
+
         box-shadow: 0 12px 35px rgba(0, 0, 0, .10);
+    }
+
+    .navbar-account[open]
+    .navbar-account-menu {
+        animation: navbarAccountEnter .2s ease both;
     }
 
     .dark .navbar-account-menu {
         background: #1D1D1D;
         border-color: #383838;
         color: #FFFFFF;
+
+        box-shadow: 0 12px 35px rgba(0, 0, 0, .25);
     }
+
+    @keyframes navbarAccountEnter {
+
+        from {
+            opacity: 0;
+            transform: translateY(-5px) scale(.98);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* ==========================================
+       ACCOUNT HEADING
+       ========================================== */
 
     .navbar-account-heading {
         padding: 12px;
         margin-bottom: 5px;
+
         border-bottom: 1px solid #E5E5E7;
     }
 
@@ -252,15 +456,20 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
     .navbar-account-heading strong {
         display: block;
+
         overflow-wrap: anywhere;
+
         font-size: 13px;
         font-weight: 700;
     }
 
     .navbar-account-heading span {
         display: block;
+
         margin-top: 4px;
+
         color: #737373;
+
         font-size: 11px;
     }
 
@@ -268,24 +477,157 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         color: #A3A3A3;
     }
 
+    /* ==========================================
+       MY PROFILE LINK
+       ========================================== */
+
+    .navbar-profile-link {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        width: 100%;
+        min-height: 42px;
+
+        padding: 11px 12px;
+        margin-bottom: 4px;
+
+        border-radius: 10px;
+
+        color: #3A3B3C;
+
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+
+        transition:
+            background-color .2s ease,
+            color .2s ease;
+    }
+
+    .navbar-profile-link > svg {
+        width: 17px;
+        height: 17px;
+
+        flex-shrink: 0;
+    }
+
+    .navbar-profile-link > span {
+        flex: 1;
+    }
+
+    .navbar-profile-link:hover {
+        background: #F5F5F7;
+        color: #000000;
+    }
+
+    .navbar-profile-link.is-active {
+        background: rgba(250, 182, 26, .15);
+        color: #000000;
+
+        font-weight: 600;
+    }
+
+    .navbar-profile-link.is-active > svg:first-child {
+        color: #B68000;
+    }
+
+    .navbar-profile-link .navbar-profile-arrow {
+        width: 14px;
+        height: 14px;
+
+        opacity: .4;
+
+        transition:
+            opacity .2s ease,
+            transform .2s ease;
+    }
+
+    .navbar-profile-link:hover
+    .navbar-profile-arrow {
+        opacity: 1;
+
+        transform: translateX(2px);
+    }
+
+    .navbar-profile-link:focus-visible {
+        outline: 2px solid #FAB61A;
+        outline-offset: 2px;
+    }
+
+    .dark .navbar-profile-link {
+        color: #E5E5E5;
+    }
+
+    .dark .navbar-profile-link:hover {
+        background: #303030;
+        color: #FFFFFF;
+    }
+
+    .dark .navbar-profile-link.is-active {
+        background: rgba(250, 182, 26, .12);
+        color: #FAB61A;
+    }
+
+    .dark .navbar-profile-link.is-active > svg {
+        color: #FAB61A;
+    }
+
+    /* ==========================================
+       ACCOUNT MENU DIVIDER
+       ========================================== */
+
+    .navbar-account-divider {
+        height: 1px;
+
+        margin: 5px 8px;
+
+        background: #E5E5E7;
+    }
+
+    .dark .navbar-account-divider {
+        background: #383838;
+    }
+
+    /* ==========================================
+       LOGOUT BUTTON
+       ========================================== */
+
     .navbar-logout-button {
         display: flex;
         align-items: center;
+
         gap: 10px;
+
         width: 100%;
+
         padding: 12px;
+
         border: 0;
         border-radius: 10px;
+
         background: transparent;
         color: #DC2626;
+
         text-align: left;
         font-size: 13px;
         font-weight: 600;
+
         cursor: pointer;
+
+        transition:
+            background-color .2s ease,
+            color .2s ease;
     }
 
     .navbar-logout-button:hover {
         background: #FEF2F2;
+    }
+
+    .navbar-logout-button:focus-visible {
+        outline: 2px solid #DC2626;
+        outline-offset: 2px;
     }
 
     .dark .navbar-logout-button {
@@ -296,9 +638,14 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         background: rgba(239, 68, 68, .12);
     }
 
+    /* ==========================================
+       MOBILE ACCOUNT
+       ========================================== */
+
     .navbar-mobile-account {
         padding: 14px;
         margin-bottom: 10px;
+
         border: 1px solid #E5E5E7;
         border-radius: 14px;
     }
@@ -310,8 +657,88 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
     .navbar-mobile-account-info {
         display: flex;
         align-items: center;
+
         gap: 12px;
+
         margin-bottom: 12px;
+    }
+
+    .navbar-mobile-account .navbar-account-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .navbar-mobile-account
+    .navbar-account-avatar
+    [data-profile-initials] {
+        font-size: 14px;
+    }
+
+    .navbar-mobile-account .navbar-profile-link {
+        min-height: 46px;
+
+        padding: 12px;
+
+        font-size: 14px;
+    }
+
+    .navbar-mobile-account
+    .navbar-profile-link > svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .navbar-mobile-account
+    .navbar-profile-link
+    .navbar-profile-arrow {
+        width: 15px;
+        height: 15px;
+    }
+
+    .navbar-mobile-account
+    .navbar-logout-button {
+        min-height: 46px;
+
+        font-size: 14px;
+    }
+
+    /* ==========================================
+       RESPONSIVE NAVIGATION
+       ========================================== */
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+
+        .navbar-account-name {
+            max-width: 65px;
+        }
+
+        .navbar-account summary {
+            gap: 6px;
+
+            padding-right: 8px;
+        }
+
+        .navbar-account-avatar {
+            width: 30px;
+            height: 30px;
+        }
+    }
+
+    /* ==========================================
+       REDUCED MOTION
+       ========================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .navbar-account summary,
+        .navbar-account-menu,
+        .navbar-account-chevron,
+        .navbar-profile-link,
+        .navbar-profile-arrow,
+        .navbar-logout-button {
+            animation: none !important;
+            transition: none !important;
+        }
     }
 
 </style>
@@ -326,7 +753,9 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         aria-label="<?= e($mainNavLabel) ?>"
     >
 
-        <!-- BRAND -->
+        <!-- ======================================
+             BRAND
+             ====================================== -->
 
         <a
             href="<?= e($baseUrl) ?>index.php"
@@ -363,19 +792,28 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
         </a>
 
-        <!-- DESKTOP NAVIGATION -->
+        <!-- ======================================
+             DESKTOP NAVIGATION
+             ====================================== -->
 
         <div class="hidden items-center gap-6 md:flex lg:gap-9">
 
             <?php foreach ($navLinks as $link): ?>
 
                 <?php
+
                 $isActive =
                     basename($link['url']) === $currentPage;
+
                 ?>
 
                 <a
                     href="<?= e($baseUrl . $link['url']) ?>"
+
+                    <?= $isActive
+                        ? 'aria-current="page"'
+                        : '' ?>
+
                     class="relative py-2 text-[13px] font-medium transition-colors duration-200
                     <?= $isActive
                         ? 'text-ftmk-black'
@@ -396,7 +834,9 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
         </div>
 
-        <!-- DESKTOP ACTIONS -->
+        <!-- ======================================
+             DESKTOP ACTIONS
+             ====================================== -->
 
         <div class="hidden shrink-0 items-center gap-2 md:flex lg:gap-3">
 
@@ -413,14 +853,19 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     lang="en"
                     hreflang="en"
                     aria-label="Switch to English"
+
                     <?= $language === 'en'
-                        ? 'aria-current="true"' : '' ?>
+                        ? 'aria-current="true"'
+                        : '' ?>
+
                     class="inline-flex min-h-8 min-w-9 items-center justify-center rounded-full px-2 text-[11px] font-bold transition-all duration-200
                     <?= $language === 'en'
                         ? 'bg-ftmk-yellow text-ftmk-black shadow-sm'
                         : 'text-ftmk-grey hover:bg-white hover:text-ftmk-black' ?>"
                 >
+
                     EN
+
                 </a>
 
                 <a
@@ -428,14 +873,19 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     lang="ms"
                     hreflang="ms"
                     aria-label="Tukar ke Bahasa Melayu"
+
                     <?= $language === 'ms'
-                        ? 'aria-current="true"' : '' ?>
+                        ? 'aria-current="true"'
+                        : '' ?>
+
                     class="inline-flex min-h-8 min-w-9 items-center justify-center rounded-full px-2 text-[11px] font-bold transition-all duration-200
                     <?= $language === 'ms'
                         ? 'bg-ftmk-yellow text-ftmk-black shadow-sm'
                         : 'text-ftmk-grey hover:bg-white hover:text-ftmk-black' ?>"
                 >
+
                     BM
+
                 </a>
 
             </div>
@@ -445,9 +895,12 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
             <button
                 type="button"
                 class="theme-toggle"
+
                 data-theme-toggle
+
                 data-light-label="<?= e($lightModeLabel) ?>"
                 data-dark-label="<?= e($darkModeLabel) ?>"
+
                 aria-pressed="false"
                 aria-label="<?= e($appearanceLabel) ?>"
             >
@@ -466,7 +919,9 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
             </button>
 
-            <!-- AUTHENTICATION ACTIONS -->
+            <!-- ==================================
+                 DESKTOP AUTHENTICATION
+                 ================================== -->
 
             <?php if ($isStudentLoggedIn): ?>
 
@@ -475,40 +930,130 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     id="navbar-account-dropdown"
                 >
 
-                    <summary>
+                    <summary
+                        aria-label="<?= e($studentAccountLabel) ?>"
+                    >
 
-                        <span class="navbar-account-avatar">
-                            <?= e($navbarInitial) ?>
+                        <!-- STUDENT AVATAR -->
+
+                        <span
+                            class="navbar-account-avatar"
+                            data-profile-avatar
+                        >
+
+                            <span
+                                data-profile-initials
+
+                                <?= $navbarProfileImage
+                                    ? 'hidden'
+                                    : '' ?>
+                            >
+
+                                <?= e($navbarInitial) ?>
+
+                            </span>
+
+                            <img
+                                data-profile-image
+
+                                <?php if ($navbarProfileImage): ?>
+
+                                    src="<?= e($navbarProfileImage) ?>"
+
+                                <?php else: ?>
+
+                                    hidden
+
+                                <?php endif; ?>
+
+                                alt=""
+
+                                onerror="this.hidden=true; this.previousElementSibling.hidden=false;"
+                            >
+
                         </span>
 
-                        <span class="navbar-account-name">
+                        <!-- USERNAME -->
+
+                        <span
+                            class="navbar-account-name"
+                            data-navbar-username
+                        >
+
                             <?= e($navbarUsername) ?>
+
                         </span>
 
                         <i
                             data-lucide="chevron-down"
-                            class="h-4 w-4"
+                            class="navbar-account-chevron h-4 w-4"
+                            aria-hidden="true"
                         ></i>
 
                     </summary>
+
+                    <!-- ACCOUNT DROPDOWN -->
 
                     <div class="navbar-account-menu">
 
                         <div class="navbar-account-heading">
 
-                            <strong>
+                            <strong data-navbar-username>
+
                                 <?= e($navbarUsername) ?>
+
                             </strong>
 
                             <span>
+
                                 <?= e($studentAccountLabel) ?>
+
                             </span>
 
                         </div>
 
+                        <!-- MY PROFILE -->
+
+                        <a
+                            href="<?= e($baseUrl . 'pages/profile.php') ?>"
+
+                            class="navbar-profile-link <?= $navbarProfileActive
+                                ? 'is-active'
+                                : '' ?>"
+
+                            <?= $navbarProfileActive
+                                ? 'aria-current="page"'
+                                : '' ?>
+                        >
+
+                            <i
+                                data-lucide="user-round"
+                                class="h-4 w-4"
+                                aria-hidden="true"
+                            ></i>
+
+                            <span>
+
+                                <?= e($navbarProfileLabel) ?>
+
+                            </span>
+
+                            <i
+                                data-lucide="chevron-right"
+                                class="navbar-profile-arrow"
+                                aria-hidden="true"
+                            ></i>
+
+                        </a>
+
+                        <div class="navbar-account-divider"></div>
+
+                        <!-- SIGN OUT -->
+
                         <form
                             method="POST"
                             action="<?= e($baseUrl . 'pages/logout.php') ?>"
+
                             data-student-logout
                             data-confirm="<?= e($logoutConfirmLabel) ?>"
                         >
@@ -527,6 +1072,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                                 <i
                                     data-lucide="log-out"
                                     class="h-4 w-4"
+                                    aria-hidden="true"
                                 ></i>
 
                                 <?= e($signOutLabel) ?>
@@ -541,6 +1087,8 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
             <?php elseif ($isAdminLoggedIn): ?>
 
+                <!-- ADMIN CONSOLE -->
+
                 <a
                     href="<?= e($baseUrl . 'admin/index.php') ?>"
                     class="inline-flex items-center gap-2 rounded-full bg-ftmk-yellow px-4 py-2.5 text-[13px] font-semibold text-black"
@@ -549,6 +1097,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     <i
                         data-lucide="shield-check"
                         class="h-4 w-4"
+                        aria-hidden="true"
                     ></i>
 
                     <?= e($adminConsoleLabel) ?>
@@ -556,6 +1105,8 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                 </a>
 
             <?php else: ?>
+
+                <!-- GUEST SIGN IN -->
 
                 <a
                     href="<?= e($baseUrl . 'pages/login.php') ?>"
@@ -567,6 +1118,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     <i
                         data-lucide="arrow-up-right"
                         class="h-4 w-4"
+                        aria-hidden="true"
                     ></i>
 
                 </a>
@@ -575,27 +1127,34 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
         </div>
 
-        <!-- MOBILE HAMBURGER -->
+        <!-- ======================================
+             MOBILE HAMBURGER
+             ====================================== -->
 
         <button
             id="mobile-menu-button"
             type="button"
+
             aria-label="<?= e($menuToggleLabel) ?>"
             aria-controls="mobile-menu"
             aria-expanded="false"
+
             class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ftmk-black transition hover:bg-ftmk-yellow/20 md:hidden"
         >
 
             <i
                 data-lucide="menu"
                 class="h-6 w-6"
+                aria-hidden="true"
             ></i>
 
         </button>
 
     </nav>
 
-    <!-- MOBILE MENU -->
+    <!-- ==========================================
+         MOBILE MENU
+         ========================================== -->
 
     <div
         id="mobile-menu"
@@ -609,12 +1168,19 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
             <?php foreach ($navLinks as $link): ?>
 
                 <?php
+
                 $isActive =
                     basename($link['url']) === $currentPage;
+
                 ?>
 
                 <a
                     href="<?= e($baseUrl . $link['url']) ?>"
+
+                    <?= $isActive
+                        ? 'aria-current="page"'
+                        : '' ?>
+
                     class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition
                     <?= $isActive
                         ? 'bg-ftmk-yellow/15 text-ftmk-black'
@@ -624,6 +1190,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     <i
                         data-lucide="<?= e($link['icon']) ?>"
                         class="h-5 w-5"
+                        aria-hidden="true"
                     ></i>
 
                     <?= e($link['label']) ?>
@@ -632,7 +1199,9 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
             <?php endforeach; ?>
 
-            <!-- MOBILE PREFERENCES -->
+            <!-- ==================================
+                 MOBILE PREFERENCES
+                 ================================== -->
 
             <div class="mt-3 space-y-5 border-t border-gray-100 pt-5">
 
@@ -645,10 +1214,13 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         <i
                             data-lucide="languages"
                             class="h-5 w-5 shrink-0 text-ftmk-grey"
+                            aria-hidden="true"
                         ></i>
 
                         <span class="text-sm font-medium text-ftmk-black">
+
                             <?= e($languageLabel) ?>
+
                         </span>
 
                     </div>
@@ -664,14 +1236,19 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                             lang="en"
                             hreflang="en"
                             aria-label="Switch to English"
+
                             <?= $language === 'en'
-                                ? 'aria-current="true"' : '' ?>
+                                ? 'aria-current="true"'
+                                : '' ?>
+
                             class="inline-flex h-9 min-w-10 items-center justify-center rounded-full px-3 text-xs font-bold transition
                             <?= $language === 'en'
                                 ? 'bg-ftmk-yellow text-ftmk-black shadow-sm'
                                 : 'text-ftmk-grey hover:bg-white hover:text-ftmk-black' ?>"
                         >
+
                             EN
+
                         </a>
 
                         <a
@@ -679,14 +1256,19 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                             lang="ms"
                             hreflang="ms"
                             aria-label="Tukar ke Bahasa Melayu"
+
                             <?= $language === 'ms'
-                                ? 'aria-current="true"' : '' ?>
+                                ? 'aria-current="true"'
+                                : '' ?>
+
                             class="inline-flex h-9 min-w-10 items-center justify-center rounded-full px-3 text-xs font-bold transition
                             <?= $language === 'ms'
                                 ? 'bg-ftmk-yellow text-ftmk-black shadow-sm'
                                 : 'text-ftmk-grey hover:bg-white hover:text-ftmk-black' ?>"
                         >
+
                             BM
+
                         </a>
 
                     </div>
@@ -702,10 +1284,13 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         <i
                             data-lucide="sun-moon"
                             class="h-5 w-5 shrink-0 text-ftmk-grey"
+                            aria-hidden="true"
                         ></i>
 
                         <span class="text-sm font-medium text-ftmk-black">
+
                             <?= e($appearanceLabel) ?>
+
                         </span>
 
                     </div>
@@ -713,9 +1298,12 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     <button
                         type="button"
                         class="theme-toggle"
+
                         data-theme-toggle
+
                         data-light-label="<?= e($lightModeLabel) ?>"
                         data-dark-label="<?= e($darkModeLabel) ?>"
+
                         aria-pressed="false"
                         aria-label="<?= e($appearanceLabel) ?>"
                     >
@@ -738,7 +1326,9 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
             </div>
 
-            <!-- MOBILE AUTHENTICATION -->
+            <!-- ==================================
+                 MOBILE AUTHENTICATION
+                 ================================== -->
 
             <div class="mt-4 border-t border-gray-100 pt-5">
 
@@ -748,27 +1338,110 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
                         <div class="navbar-mobile-account-info">
 
-                            <span class="navbar-account-avatar">
-                                <?= e($navbarInitial) ?>
+                            <!-- MOBILE STUDENT AVATAR -->
+
+                            <span
+                                class="navbar-account-avatar"
+                                data-profile-avatar
+                            >
+
+                                <span
+                                    data-profile-initials
+
+                                    <?= $navbarProfileImage
+                                        ? 'hidden'
+                                        : '' ?>
+                                >
+
+                                    <?= e($navbarInitial) ?>
+
+                                </span>
+
+                                <img
+                                    data-profile-image
+
+                                    <?php if ($navbarProfileImage): ?>
+
+                                        src="<?= e($navbarProfileImage) ?>"
+
+                                    <?php else: ?>
+
+                                        hidden
+
+                                    <?php endif; ?>
+
+                                    alt=""
+
+                                    onerror="this.hidden=true; this.previousElementSibling.hidden=false;"
+                                >
+
                             </span>
+
+                            <!-- MOBILE ACCOUNT DETAILS -->
 
                             <div class="min-w-0">
 
-                                <strong class="block truncate text-sm text-ftmk-black">
+                                <strong
+                                    class="block truncate text-sm text-ftmk-black"
+                                    data-navbar-username
+                                >
+
                                     <?= e($navbarUsername) ?>
+
                                 </strong>
 
                                 <span class="block text-xs text-ftmk-grey">
+
                                     <?= e($studentAccountLabel) ?>
+
                                 </span>
 
                             </div>
 
                         </div>
 
+                        <!-- MOBILE MY PROFILE -->
+
+                        <a
+                            href="<?= e($baseUrl . 'pages/profile.php') ?>"
+
+                            class="navbar-profile-link <?= $navbarProfileActive
+                                ? 'is-active'
+                                : '' ?>"
+
+                            <?= $navbarProfileActive
+                                ? 'aria-current="page"'
+                                : '' ?>
+                        >
+
+                            <i
+                                data-lucide="user-round"
+                                class="h-5 w-5"
+                                aria-hidden="true"
+                            ></i>
+
+                            <span>
+
+                                <?= e($navbarProfileLabel) ?>
+
+                            </span>
+
+                            <i
+                                data-lucide="chevron-right"
+                                class="navbar-profile-arrow"
+                                aria-hidden="true"
+                            ></i>
+
+                        </a>
+
+                        <div class="navbar-account-divider"></div>
+
+                        <!-- MOBILE SIGN OUT -->
+
                         <form
                             method="POST"
                             action="<?= e($baseUrl . 'pages/logout.php') ?>"
+
                             data-student-logout
                             data-confirm="<?= e($logoutConfirmLabel) ?>"
                         >
@@ -787,6 +1460,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                                 <i
                                     data-lucide="log-out"
                                     class="h-5 w-5"
+                                    aria-hidden="true"
                                 ></i>
 
                                 <?= e($signOutLabel) ?>
@@ -799,6 +1473,8 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
 
                 <?php elseif ($isAdminLoggedIn): ?>
 
+                    <!-- MOBILE ADMIN CONSOLE -->
+
                     <a
                         href="<?= e($baseUrl . 'admin/index.php') ?>"
                         class="flex items-center justify-center gap-2 rounded-full bg-ftmk-yellow px-5 py-3 text-sm font-semibold text-black"
@@ -807,6 +1483,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         <i
                             data-lucide="shield-check"
                             class="h-5 w-5"
+                            aria-hidden="true"
                         ></i>
 
                         <?= e($adminConsoleLabel) ?>
@@ -814,6 +1491,8 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     </a>
 
                 <?php else: ?>
+
+                    <!-- MOBILE GUEST SIGN IN -->
 
                     <a
                         href="<?= e($baseUrl . 'pages/login.php') ?>"
@@ -825,6 +1504,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         <i
                             data-lucide="arrow-up-right"
                             class="h-4 w-4"
+                            aria-hidden="true"
                         ></i>
 
                     </a>
@@ -845,6 +1525,10 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
         "DOMContentLoaded",
         () => {
 
+            // ==================================
+            // ACCOUNT DROPDOWN
+            // ==================================
+
             const accountDropdown =
                 document.getElementById(
                     "navbar-account-dropdown"
@@ -864,9 +1548,7 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                     ) {
 
                         accountDropdown.open = false;
-
                     }
-
                 }
             );
 
@@ -886,13 +1568,32 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         accountDropdown
                             .querySelector("summary")
                             ?.focus();
-
                     }
-
                 }
             );
 
-            // Student logout confirmation.
+            // Close desktop dropdown when
+            // switching to mobile layout.
+
+            window.matchMedia(
+                "(min-width: 768px)"
+            ).addEventListener(
+                "change",
+                event => {
+
+                    if (
+                        !event.matches
+                        && accountDropdown
+                    ) {
+
+                        accountDropdown.open = false;
+                    }
+                }
+            );
+
+            // ==================================
+            // STUDENT LOGOUT CONFIRMATION
+            // ==================================
 
             document.querySelectorAll(
                 "[data-student-logout]"
@@ -909,13 +1610,55 @@ $msUrl = fcnflsNavbarLanguageUrl('ms');
                         ) {
 
                             event.preventDefault();
-
                         }
+                    }
+                );
+            });
 
+            // ==================================
+            // LIVE USERNAME SYNCHRONISATION
+            // ==================================
+
+            const profileUsername =
+                document.querySelector(
+                    ".sp-page [data-profile-username]"
+                );
+
+            if (profileUsername) {
+
+                const syncNavbarUsername = () => {
+
+                    const username =
+                        profileUsername.textContent
+                            .trim()
+                            .replace(/^@/, "");
+
+                    if (!username) return;
+
+                    document.querySelectorAll(
+                        "[data-navbar-username]"
+                    ).forEach(element => {
+
+                        element.textContent = username;
+                    });
+                };
+
+                const usernameObserver =
+                    new MutationObserver(
+                        syncNavbarUsername
+                    );
+
+                usernameObserver.observe(
+                    profileUsername,
+                    {
+                        childList: true,
+                        characterData: true,
+                        subtree: true
                     }
                 );
 
-            });
+                syncNavbarUsername();
+            }
 
         }
     );
