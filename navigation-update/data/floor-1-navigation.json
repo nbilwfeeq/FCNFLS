@@ -18,27 +18,19 @@
             "svg_id": null
         },
         {
-            "id": "n2",
-            "x": 718.03,
-            "y": 222.86,
-            "type": "corridor",
-            "label": "Junction 2",
-            "svg_id": null
-        },
-        {
             "id": "n3",
-            "x": 764.75,
-            "y": 282.48,
+            "x": 798.8,
+            "y": 292.95,
             "type": "door",
-            "label": "MAKMAL MULTIMEDIA",
+            "label": "MAKMAL KEJURUTERAAN 1",
             "svg_id": null
         },
         {
             "id": "n4",
-            "x": 825.24,
-            "y": 336.73,
+            "x": 839.39,
+            "y": 332.32,
             "type": "door",
-            "label": "MAKMAL MULTIMEDIA 2",
+            "label": "MAKMAL KEJURUTERAAN 2",
             "svg_id": null
         },
         {
@@ -70,7 +62,7 @@
             "x": 226.66,
             "y": 355.07,
             "type": "door",
-            "label": "Makmal Pengaturcaraan 1",
+            "label": "BILIK UMUM PELAJAR",
             "svg_id": "restroom-1"
         },
         {
@@ -78,7 +70,7 @@
             "x": 267.47,
             "y": 406.09,
             "type": "door",
-            "label": "Bilik Kuliah 5",
+            "label": "MAKMAL MTDS FAIX",
             "svg_id": "restroom-1"
         },
         {
@@ -94,7 +86,7 @@
             "x": 262.37,
             "y": 323.44,
             "type": "door",
-            "label": "MAKMAL PANGKALAN DATA 2",
+            "label": "BILIK KULIAH 14",
             "svg_id": null
         },
         {
@@ -102,15 +94,15 @@
             "x": 304.2,
             "y": 376.5,
             "type": "door",
-            "label": "MAKMAL PANGKALAN DATA 1",
+            "label": "BILIK KULIAH 13",
             "svg_id": null
         },
         {
             "id": "n13",
             "x": 316,
             "y": 276.75,
-            "type": "corridor",
-            "label": "",
+            "type": "door",
+            "label": "STUDIO METASEMESTA",
             "svg_id": null
         },
         {
@@ -125,8 +117,8 @@
             "id": "n15",
             "x": 336.38,
             "y": 328.72,
-            "type": "corridor",
-            "label": "CTH1",
+            "type": "door",
+            "label": "ARENA PERMAINAN",
             "svg_id": null
         },
         {
@@ -144,13 +136,185 @@
             "type": "lift",
             "label": "lift edit",
             "svg_id": null
+        },
+        {
+            "id": "n18",
+            "x": 878.45,
+            "y": 364.61,
+            "type": "door",
+            "label": "MAKMAL KEJURUTERAAN 3",
+            "svg_id": null
+        },
+        {
+            "id": "n19",
+            "x": 843.08,
+            "y": 401.51,
+            "type": "door",
+            "label": "MAKMAL PENGATURCARAAN 1",
+            "svg_id": null
+        },
+        {
+            "id": "n20",
+            "x": 886.14,
+            "y": 443.03,
+            "type": "door",
+            "label": "MAKMAL PENGATURCARAAN 2",
+            "svg_id": null
+        },
+        {
+            "id": "n21",
+            "x": 1013.76,
+            "y": 521.45,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n22",
+            "x": 783.12,
+            "y": 359.99,
+            "type": "door",
+            "label": "BILIK KULIAH 6",
+            "svg_id": null
+        },
+        {
+            "id": "n23",
+            "x": 756.98,
+            "y": 367.68,
+            "type": "door",
+            "label": "BILIK KULIAH 7",
+            "svg_id": null
+        },
+        {
+            "id": "n24",
+            "x": 740.06,
+            "y": 349.23,
+            "type": "door",
+            "label": "BILIK VIVA",
+            "svg_id": null
+        },
+        {
+            "id": "n25",
+            "x": 947.64,
+            "y": 410.74,
+            "type": "door",
+            "label": "BILIK KULIAH 5",
+            "svg_id": null
+        },
+        {
+            "id": "n26",
+            "x": 967.63,
+            "y": 432.26,
+            "type": "door",
+            "label": "BILIK KULIAH 4",
+            "svg_id": null
+        },
+        {
+            "id": "n27",
+            "x": 990.7,
+            "y": 455.33,
+            "type": "door",
+            "label": "BILIK KULIAH 3",
+            "svg_id": null
+        },
+        {
+            "id": "n28",
+            "x": 1013.76,
+            "y": 475.32,
+            "type": "door",
+            "label": "BILIK KULIAH 2",
+            "svg_id": null
+        },
+        {
+            "id": "n29",
+            "x": 1041.44,
+            "y": 504.53,
+            "type": "door",
+            "label": "BILIK KULIAH 1",
+            "svg_id": null
+        },
+        {
+            "id": "n31",
+            "x": 935.34,
+            "y": 498.38,
+            "type": "door",
+            "label": "MAKMAL PENYELIDIKAN BIOCORE",
+            "svg_id": null
+        },
+        {
+            "id": "n32",
+            "x": 961.48,
+            "y": 521.45,
+            "type": "door",
+            "label": "MAKMAL PENYELIDIKAN OPTIMASS",
+            "svg_id": null
+        },
+        {
+            "id": "n33",
+            "x": 987.62,
+            "y": 493.77,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n34",
+            "x": 963.02,
+            "y": 467.63,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n35",
+            "x": 935.34,
+            "y": 443.03,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n36",
+            "x": 904.59,
+            "y": 413.81,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n37",
+            "x": 856.92,
+            "y": 375.37,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n38",
+            "x": 812.33,
+            "y": 335.39,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n39",
+            "x": 773.89,
+            "y": 295.41,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n40",
+            "x": 778.5,
+            "y": 375.37,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
         }
     ],
     "edges": [
-        {
-            "from": "n1",
-            "to": "n2"
-        },
         {
             "from": "n3",
             "to": "n4"
@@ -190,6 +354,122 @@
         {
             "from": "n12",
             "to": "n11"
+        },
+        {
+            "from": "n4",
+            "to": "n18"
+        },
+        {
+            "from": "n1",
+            "to": "n39"
+        },
+        {
+            "from": "n38",
+            "to": "n39"
+        },
+        {
+            "from": "n37",
+            "to": "n38"
+        },
+        {
+            "from": "n37",
+            "to": "n36"
+        },
+        {
+            "from": "n35",
+            "to": "n34"
+        },
+        {
+            "from": "n33",
+            "to": "n21"
+        },
+        {
+            "from": "n33",
+            "to": "n34"
+        },
+        {
+            "from": "n29",
+            "to": "n21"
+        },
+        {
+            "from": "n28",
+            "to": "n33"
+        },
+        {
+            "from": "n32",
+            "to": "n33"
+        },
+        {
+            "from": "n31",
+            "to": "n34"
+        },
+        {
+            "from": "n27",
+            "to": "n34"
+        },
+        {
+            "from": "n26",
+            "to": "n35"
+        },
+        {
+            "from": "n35",
+            "to": "n36"
+        },
+        {
+            "from": "n25",
+            "to": "n36"
+        },
+        {
+            "from": "n20",
+            "to": "n36"
+        },
+        {
+            "from": "n19",
+            "to": "n37"
+        },
+        {
+            "from": "n18",
+            "to": "n37"
+        },
+        {
+            "from": "n4",
+            "to": "n38"
+        },
+        {
+            "from": "n22",
+            "to": "n38"
+        },
+        {
+            "from": "n24",
+            "to": "n40"
+        },
+        {
+            "from": "n23",
+            "to": "n40"
+        },
+        {
+            "from": "n40",
+            "to": "n38"
+        },
+        {
+            "from": "n1",
+            "to": "n16"
+        },
+        {
+            "from": "n15",
+            "to": "n14"
+        },
+        {
+            "from": "n13",
+            "to": "n14"
+        },
+        {
+            "from": "n8",
+            "to": "n7"
+        },
+        {
+            "from": "n7",
+            "to": "n9"
         }
     ]
 }
