@@ -130,14 +130,6 @@
             "svg_id": null
         },
         {
-            "id": "n17",
-            "x": 590.91,
-            "y": 135.78,
-            "type": "lift",
-            "label": "lift edit",
-            "svg_id": null
-        },
-        {
             "id": "n18",
             "x": 878.45,
             "y": 364.61,
@@ -312,6 +304,166 @@
             "type": "corridor",
             "label": "",
             "svg_id": null
+        },
+        {
+            "id": "n41",
+            "x": 217.5,
+            "y": 411.33,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n42",
+            "x": 248.39,
+            "y": 439.72,
+            "type": "stairs",
+            "label": "Stairs A - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n43",
+            "x": 261.59,
+            "y": 486.77,
+            "type": "corridor",
+            "label": "Toilet 1 - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n44",
+            "x": 201,
+            "y": 374.82,
+            "type": "stairs",
+            "label": "Stairs B - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n45",
+            "x": 366.04,
+            "y": 309.62,
+            "type": "stairs",
+            "label": "Stairs C - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n46",
+            "x": 360.78,
+            "y": 237.68,
+            "type": "stairs",
+            "label": "Stairs D - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n47",
+            "x": 435.02,
+            "y": 118.7,
+            "type": "stairs",
+            "label": "Stairs F - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n48",
+            "x": 488.92,
+            "y": 198.02,
+            "type": "stairs",
+            "label": "Stairs E - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n49",
+            "x": 601.8,
+            "y": 146.16,
+            "type": "corridor",
+            "label": "Toilet 2 - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n50",
+            "x": 684.17,
+            "y": 120.74,
+            "type": "stairs",
+            "label": "Stairs H - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n51",
+            "x": 609.93,
+            "y": 197.01,
+            "type": "stairs",
+            "label": "Stairs G - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n52",
+            "x": 759.42,
+            "y": 247.85,
+            "type": "stairs",
+            "label": "Stairs I - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n53",
+            "x": 753.78,
+            "y": 309.11,
+            "type": "stairs",
+            "label": "Stairs J - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n54",
+            "x": 817.01,
+            "y": 389.36,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n55",
+            "x": 787.83,
+            "y": 386.12,
+            "type": "corridor",
+            "label": "Toilet 3 - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n56",
+            "x": 915.11,
+            "y": 378.01,
+            "type": "stairs",
+            "label": "Stairs K - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n57",
+            "x": 931.32,
+            "y": 388.55,
+            "type": "corridor",
+            "label": "Toilet 4 - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n58",
+            "x": 998.01,
+            "y": 558.86,
+            "type": "stairs",
+            "label": "Stairs M - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n59",
+            "x": 965.15,
+            "y": 551.72,
+            "type": "corridor",
+            "label": "Toilet 5 - Level 1",
+            "svg_id": null
+        },
+        {
+            "id": "n60",
+            "x": 1027.79,
+            "y": 490.7,
+            "type": "stairs",
+            "label": "Stairs L - Level 1",
+            "svg_id": null
         }
     ],
     "edges": [
@@ -470,6 +622,78 @@
         {
             "from": "n7",
             "to": "n9"
+        },
+        {
+            "from": "n42",
+            "to": "n41"
+        },
+        {
+            "from": "n42",
+            "to": "n43"
+        },
+        {
+            "from": "n41",
+            "to": "n44"
+        },
+        {
+            "from": "n6",
+            "to": "n47"
+        },
+        {
+            "from": "n6",
+            "to": "n48"
+        },
+        {
+            "from": "n49",
+            "to": "n16"
+        },
+        {
+            "from": "n1",
+            "to": "n50"
+        },
+        {
+            "from": "n1",
+            "to": "n51"
+        },
+        {
+            "from": "n14",
+            "to": "n46"
+        },
+        {
+            "from": "n14",
+            "to": "n45"
+        },
+        {
+            "from": "n52",
+            "to": "n39"
+        },
+        {
+            "from": "n53",
+            "to": "n39"
+        },
+        {
+            "from": "n40",
+            "to": "n55"
+        },
+        {
+            "from": "n36",
+            "to": "n56"
+        },
+        {
+            "from": "n36",
+            "to": "n57"
+        },
+        {
+            "from": "n21",
+            "to": "n58"
+        },
+        {
+            "from": "n21",
+            "to": "n59"
+        },
+        {
+            "from": "n21",
+            "to": "n60"
         }
     ]
 }

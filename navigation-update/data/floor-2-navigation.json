@@ -10,34 +10,634 @@
     ],
     "nodes": [
         {
-            "id": "n1",
-            "x": 564.62,
-            "y": 122.19,
-            "type": "lift",
-            "label": "LIFT BLOCK A",
+            "id": "n4",
+            "x": 243.62,
+            "y": 465.72,
+            "type": "stairs",
+            "label": "Stairs A - Level 2",
             "svg_id": null
         },
         {
-            "id": "n2",
-            "x": 271.84,
-            "y": 274.13,
+            "id": "n6",
+            "x": 181.3,
+            "y": 437.57,
+            "type": "door",
+            "label": "Makmal Multimedia 1",
+            "svg_id": null
+        },
+        {
+            "id": "n7",
+            "x": 165.54,
+            "y": 484.09,
             "type": "corridor",
             "label": "",
             "svg_id": null
         },
         {
-            "id": "n3",
-            "x": 309.11,
-            "y": 241.16,
+            "id": "n8",
+            "x": 213.26,
+            "y": 445.04,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n9",
+            "x": 240.74,
+            "y": 423.35,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n10",
+            "x": 272.56,
+            "y": 397.32,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n11",
+            "x": 307.27,
+            "y": 368.39,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n12",
+            "x": 328.96,
+            "y": 348.15,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n13",
+            "x": 194.46,
+            "y": 456.61,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n15",
+            "x": 716.4,
+            "y": 369.87,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n16",
+            "x": 680.55,
+            "y": 338.62,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n17",
+            "x": 749.52,
+            "y": 397.36,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n18",
+            "x": 780.48,
+            "y": 429.48,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n19",
+            "x": 811.44,
+            "y": 449.34,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n20",
+            "x": 845.9,
+            "y": 476.21,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n21",
+            "x": 880.36,
+            "y": 504.83,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n22",
+            "x": 908.4,
+            "y": 528.2,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n23",
+            "x": 865.17,
+            "y": 559.74,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n24",
+            "x": 225.25,
+            "y": 400.42,
             "type": "door",
-            "label": "MAKMAL RANGKAIAN 1",
+            "label": "Makmal Multimedia 2",
+            "svg_id": null
+        },
+        {
+            "id": "n25",
+            "x": 257.05,
+            "y": 374.19,
+            "type": "door",
+            "label": "Makmal Permainan Komputer",
+            "svg_id": null
+        },
+        {
+            "id": "n26",
+            "x": 288.56,
+            "y": 347.08,
+            "type": "door",
+            "label": "Bilik CLeaR FTMK",
+            "svg_id": null
+        },
+        {
+            "id": "n27",
+            "x": 320.06,
+            "y": 391.78,
+            "type": "door",
+            "label": "Cybersecurity Competence Center (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n28",
+            "x": 290.75,
+            "y": 417.42,
+            "type": "door",
+            "label": "Makmal CCNA & CCNP",
+            "svg_id": null
+        },
+        {
+            "id": "n29",
+            "x": 258.51,
+            "y": 443.07,
+            "type": "door",
+            "label": "Makmal Fiber Optic",
+            "svg_id": null
+        },
+        {
+            "id": "n30",
+            "x": 727.09,
+            "y": 354.99,
+            "type": "door",
+            "label": "Makmal Pangkalan Data 3",
+            "svg_id": null
+        },
+        {
+            "id": "n31",
+            "x": 701.36,
+            "y": 386.9,
+            "type": "door",
+            "label": "Makmal Kepintaran Buatan 3 (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n32",
+            "x": 763.12,
+            "y": 382.78,
+            "type": "door",
+            "label": "Makmal Pangkalan Data 2",
+            "svg_id": null
+        },
+        {
+            "id": "n33",
+            "x": 767.24,
+            "y": 438.37,
+            "type": "door",
+            "label": "Makmal Kepintaran Buatan 1 (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n34",
+            "x": 794.01,
+            "y": 410.58,
+            "type": "door",
+            "label": "Makmal Pangkalan Data 1",
+            "svg_id": null
+        },
+        {
+            "id": "n35",
+            "x": 799.15,
+            "y": 468.22,
+            "type": "door",
+            "label": "Makmal Kepintaran Buatan 2 (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n36",
+            "x": 855.77,
+            "y": 459.99,
+            "type": "door",
+            "label": "Makmal Rangkaian 2",
+            "svg_id": null
+        },
+        {
+            "id": "n37",
+            "x": 896.95,
+            "y": 492.93,
+            "type": "door",
+            "label": "Bilik C-Act",
+            "svg_id": null
+        },
+        {
+            "id": "n38",
+            "x": 834.15,
+            "y": 494.99,
+            "type": "door",
+            "label": "Bilik ReCap",
+            "svg_id": null
+        },
+        {
+            "id": "n39",
+            "x": 865.03,
+            "y": 520.72,
+            "type": "door",
+            "label": "Makmal Kepintaran Buatan 4 (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n40",
+            "x": 508.24,
+            "y": 210.96,
+            "type": "door",
+            "label": "Bilik Bincang",
+            "svg_id": null
+        },
+        {
+            "id": "n41",
+            "x": 440.34,
+            "y": 266.33,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n42",
+            "x": 587.97,
+            "y": 263.11,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n43",
+            "x": 201.15,
+            "y": 417.92,
+            "type": "stairs",
+            "label": "Stairs B - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n44",
+            "x": 348.12,
+            "y": 369.09,
+            "type": "stairs",
+            "label": "Stairs C - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n45",
+            "x": 452.28,
+            "y": 290.65,
+            "type": "stairs",
+            "label": "Stairs D - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n46",
+            "x": 562.17,
+            "y": 289.09,
+            "type": "stairs",
+            "label": "Stairs E - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n47",
+            "x": 625.48,
+            "y": 228.06,
+            "type": "stairs",
+            "label": "Stairs F - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n48",
+            "x": 696.01,
+            "y": 320.48,
+            "type": "stairs",
+            "label": "Stairs G - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n50",
+            "x": 687.36,
+            "y": 366.14,
+            "type": "stairs",
+            "label": "Stairs H - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n51",
+            "x": 745.33,
+            "y": 423.77,
+            "type": "stairs",
+            "label": "Stairs I - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n52",
+            "x": 828.57,
+            "y": 416.53,
+            "type": "stairs",
+            "label": "Stairs J - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n53",
+            "x": 900.95,
+            "y": 549.72,
+            "type": "stairs",
+            "label": "Stairs L - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n54",
+            "x": 932.8,
+            "y": 504.11,
+            "type": "stairs",
+            "label": "Stairs K - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n55",
+            "x": 212.48,
+            "y": 483.78,
+            "type": "corridor",
+            "label": "Toilet 1 - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n56",
+            "x": 547.94,
+            "y": 250.71,
+            "type": "corridor",
+            "label": "Toilet 2 - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n57",
+            "x": 712.34,
+            "y": 422.5,
+            "type": "corridor",
+            "label": "Toilet 3 - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n58",
+            "x": 870.33,
+            "y": 573.22,
+            "type": "corridor",
+            "label": "Toilet 4 - Level 2",
+            "svg_id": null
+        },
+        {
+            "id": "n59",
+            "x": 521.4,
+            "y": 245.9,
+            "type": "lift",
+            "label": "Lift Level 2",
             "svg_id": null
         }
     ],
     "edges": [
         {
-            "from": "n1",
-            "to": "n3"
+            "from": "n7",
+            "to": "n13"
+        },
+        {
+            "from": "n6",
+            "to": "n13"
+        },
+        {
+            "from": "n8",
+            "to": "n13"
+        },
+        {
+            "from": "n8",
+            "to": "n9"
+        },
+        {
+            "from": "n10",
+            "to": "n9"
+        },
+        {
+            "from": "n10",
+            "to": "n11"
+        },
+        {
+            "from": "n11",
+            "to": "n12"
+        },
+        {
+            "from": "n12",
+            "to": "n41"
+        },
+        {
+            "from": "n41",
+            "to": "n40"
+        },
+        {
+            "from": "n42",
+            "to": "n40"
+        },
+        {
+            "from": "n42",
+            "to": "n16"
+        },
+        {
+            "from": "n16",
+            "to": "n15"
+        },
+        {
+            "from": "n15",
+            "to": "n17"
+        },
+        {
+            "from": "n17",
+            "to": "n18"
+        },
+        {
+            "from": "n18",
+            "to": "n19"
+        },
+        {
+            "from": "n18",
+            "to": "n20"
+        },
+        {
+            "from": "n21",
+            "to": "n20"
+        },
+        {
+            "from": "n21",
+            "to": "n22"
+        },
+        {
+            "from": "n23",
+            "to": "n22"
+        },
+        {
+            "from": "n8",
+            "to": "n43"
+        },
+        {
+            "from": "n8",
+            "to": "n4"
+        },
+        {
+            "from": "n9",
+            "to": "n24"
+        },
+        {
+            "from": "n9",
+            "to": "n29"
+        },
+        {
+            "from": "n10",
+            "to": "n25"
+        },
+        {
+            "from": "n10",
+            "to": "n28"
+        },
+        {
+            "from": "n11",
+            "to": "n26"
+        },
+        {
+            "from": "n11",
+            "to": "n27"
+        },
+        {
+            "from": "n12",
+            "to": "n44"
+        },
+        {
+            "from": "n41",
+            "to": "n45"
+        },
+        {
+            "from": "n42",
+            "to": "n46"
+        },
+        {
+            "from": "n42",
+            "to": "n47"
+        },
+        {
+            "from": "n16",
+            "to": "n48"
+        },
+        {
+            "from": "n16",
+            "to": "n50"
+        },
+        {
+            "from": "n15",
+            "to": "n30"
+        },
+        {
+            "from": "n15",
+            "to": "n31"
+        },
+        {
+            "from": "n17",
+            "to": "n32"
+        },
+        {
+            "from": "n17",
+            "to": "n51"
+        },
+        {
+            "from": "n18",
+            "to": "n34"
+        },
+        {
+            "from": "n18",
+            "to": "n33"
+        },
+        {
+            "from": "n19",
+            "to": "n52"
+        },
+        {
+            "from": "n19",
+            "to": "n35"
+        },
+        {
+            "from": "n36",
+            "to": "n20"
+        },
+        {
+            "from": "n20",
+            "to": "n38"
+        },
+        {
+            "from": "n21",
+            "to": "n37"
+        },
+        {
+            "from": "n21",
+            "to": "n39"
+        },
+        {
+            "from": "n22",
+            "to": "n54"
+        },
+        {
+            "from": "n13",
+            "to": "n55"
+        },
+        {
+            "from": "n42",
+            "to": "n56"
+        },
+        {
+            "from": "n17",
+            "to": "n57"
+        },
+        {
+            "from": "n23",
+            "to": "n58"
+        },
+        {
+            "from": "n56",
+            "to": "n59"
         }
     ]
 }
