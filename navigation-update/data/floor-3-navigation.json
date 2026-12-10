@@ -70,7 +70,7 @@
             "x": 192.22,
             "y": 501.47,
             "type": "corridor",
-            "label": "",
+            "label": "Toilet 1 - Level 3",
             "svg_id": null
         },
         {
@@ -158,15 +158,15 @@
             "x": 563.68,
             "y": 128.58,
             "type": "corridor",
-            "label": "",
+            "label": "Toilet 2 - Level 3",
             "svg_id": null
         },
         {
             "id": "n20",
             "x": 519.39,
             "y": 125.72,
-            "type": "corridor",
-            "label": "",
+            "type": "lift",
+            "label": "Lift Level 3",
             "svg_id": null
         },
         {
@@ -238,7 +238,7 @@
             "x": 759.42,
             "y": 381.46,
             "type": "corridor",
-            "label": "",
+            "label": "Toilet 3 - Level 3",
             "svg_id": null
         },
         {
@@ -302,7 +302,7 @@
             "x": 923.72,
             "y": 375.74,
             "type": "corridor",
-            "label": "",
+            "label": "Toilet 4 - Level 3",
             "svg_id": null
         },
         {
@@ -342,7 +342,7 @@
             "x": 952.29,
             "y": 600.05,
             "type": "corridor",
-            "label": "",
+            "label": "Toilet 5 - Level 3",
             "svg_id": null
         },
         {
@@ -408,7 +408,300 @@
             "type": "corridor",
             "label": "",
             "svg_id": null
+        },
+        {
+            "id": "n51",
+            "x": 123.64,
+            "y": 430.27,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n52",
+            "x": 150.78,
+            "y": 403.13,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n53",
+            "x": 196.5,
+            "y": 360.27,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n54",
+            "x": 235.08,
+            "y": 311.69,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n55",
+            "x": 783.71,
+            "y": 328.84,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n56",
+            "x": 923.72,
+            "y": 464.56,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n57",
+            "x": 955.15,
+            "y": 491.71,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n58",
+            "x": 52.2,
+            "y": 411.7,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
         }
     ],
-    "edges": []
+    "edges": [
+        {
+            "from": "n43",
+            "to": "n51"
+        },
+        {
+            "from": "n51",
+            "to": "n52"
+        },
+        {
+            "from": "n52",
+            "to": "n53"
+        },
+        {
+            "from": "n53",
+            "to": "n54"
+        },
+        {
+            "from": "n54",
+            "to": "n44"
+        },
+        {
+            "from": "n44",
+            "to": "n45"
+        },
+        {
+            "from": "n45",
+            "to": "n46"
+        },
+        {
+            "from": "n46",
+            "to": "n47"
+        },
+        {
+            "from": "n47",
+            "to": "n48"
+        },
+        {
+            "from": "n48",
+            "to": "n55"
+        },
+        {
+            "from": "n55",
+            "to": "n49"
+        },
+        {
+            "from": "n49",
+            "to": "n56"
+        },
+        {
+            "from": "n56",
+            "to": "n57"
+        },
+        {
+            "from": "n57",
+            "to": "n50"
+        },
+        {
+            "from": "n51",
+            "to": "n8"
+        },
+        {
+            "from": "n51",
+            "to": "n10"
+        },
+        {
+            "from": "n51",
+            "to": "n4"
+        },
+        {
+            "from": "n51",
+            "to": "n58"
+        },
+        {
+            "from": "n1",
+            "to": "n58"
+        },
+        {
+            "from": "n58",
+            "to": "n2"
+        },
+        {
+            "from": "n52",
+            "to": "n9"
+        },
+        {
+            "from": "n52",
+            "to": "n3"
+        },
+        {
+            "from": "n52",
+            "to": "n11"
+        },
+        {
+            "from": "n53",
+            "to": "n5"
+        },
+        {
+            "from": "n53",
+            "to": "n12"
+        },
+        {
+            "from": "n54",
+            "to": "n6"
+        },
+        {
+            "from": "n54",
+            "to": "n13"
+        },
+        {
+            "from": "n44",
+            "to": "n14"
+        },
+        {
+            "from": "n44",
+            "to": "n15"
+        },
+        {
+            "from": "n44",
+            "to": "n7"
+        },
+        {
+            "from": "n45",
+            "to": "n17"
+        },
+        {
+            "from": "n45",
+            "to": "n16"
+        },
+        {
+            "from": "n45",
+            "to": "n18"
+        },
+        {
+            "from": "n46",
+            "to": "n19"
+        },
+        {
+            "from": "n19",
+            "to": "n20"
+        },
+        {
+            "from": "n47",
+            "to": "n21"
+        },
+        {
+            "from": "n47",
+            "to": "n22"
+        },
+        {
+            "from": "n48",
+            "to": "n23"
+        },
+        {
+            "from": "n48",
+            "to": "n24"
+        },
+        {
+            "from": "n55",
+            "to": "n26"
+        },
+        {
+            "from": "n55",
+            "to": "n25"
+        },
+        {
+            "from": "n55",
+            "to": "n29"
+        },
+        {
+            "from": "n55",
+            "to": "n27"
+        },
+        {
+            "from": "n55",
+            "to": "n30"
+        },
+        {
+            "from": "n49",
+            "to": "n28"
+        },
+        {
+            "from": "n49",
+            "to": "n36"
+        },
+        {
+            "from": "n49",
+            "to": "n37"
+        },
+        {
+            "from": "n49",
+            "to": "n31"
+        },
+        {
+            "from": "n49",
+            "to": "n32"
+        },
+        {
+            "from": "n56",
+            "to": "n38"
+        },
+        {
+            "from": "n56",
+            "to": "n33"
+        },
+        {
+            "from": "n57",
+            "to": "n34"
+        },
+        {
+            "from": "n57",
+            "to": "n39"
+        },
+        {
+            "from": "n57",
+            "to": "n35"
+        },
+        {
+            "from": "n50",
+            "to": "n41"
+        },
+        {
+            "from": "n50",
+            "to": "n40"
+        },
+        {
+            "from": "n50",
+            "to": "n42"
+        }
+    ]
 }
