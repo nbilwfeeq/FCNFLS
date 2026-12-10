@@ -1,0 +1,414 @@
+{
+    "version": 1,
+    "floor": 3,
+    "coordinate_system": "svg-viewbox",
+    "viewBox": [
+        0,
+        0,
+        1140,
+        665
+    ],
+    "nodes": [
+        {
+            "id": "n1",
+            "x": 45.06,
+            "y": 381.46,
+            "type": "door",
+            "label": "Bilik Rakaman Audio 2",
+            "svg_id": null
+        },
+        {
+            "id": "n2",
+            "x": 57.92,
+            "y": 371.46,
+            "type": "door",
+            "label": "Bilik Rakaman Audio 1",
+            "svg_id": null
+        },
+        {
+            "id": "n3",
+            "x": 82.2,
+            "y": 338.6,
+            "type": "door",
+            "label": "Teater Mini",
+            "svg_id": null
+        },
+        {
+            "id": "n4",
+            "x": 102.21,
+            "y": 404.32,
+            "type": "door",
+            "label": "Studio Pengambaran",
+            "svg_id": null
+        },
+        {
+            "id": "n5",
+            "x": 156.5,
+            "y": 347.17,
+            "type": "door",
+            "label": "Makmal Multimedia 3",
+            "svg_id": null
+        },
+        {
+            "id": "n6",
+            "x": 199.36,
+            "y": 310.02,
+            "type": "door",
+            "label": "Makmal Realiti Maya",
+            "svg_id": null
+        },
+        {
+            "id": "n7",
+            "x": 235.08,
+            "y": 270.02,
+            "type": "door",
+            "label": "Makmal Multimedia 4",
+            "svg_id": null
+        },
+        {
+            "id": "n8",
+            "x": 192.22,
+            "y": 501.47,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n9",
+            "x": 130.78,
+            "y": 375.74,
+            "type": "stairs",
+            "label": "Stairs B - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n10",
+            "x": 179.36,
+            "y": 448.61,
+            "type": "stairs",
+            "label": "Stairs A - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n11",
+            "x": 195.07,
+            "y": 411.46,
+            "type": "door",
+            "label": "Makmal Pengkomputeran Awan",
+            "svg_id": null
+        },
+        {
+            "id": "n12",
+            "x": 237.93,
+            "y": 377.17,
+            "type": "door",
+            "label": "Makmal Keselamatan 2 (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n13",
+            "x": 273.65,
+            "y": 335.74,
+            "type": "door",
+            "label": "Makmal Tanpa Wayar",
+            "svg_id": null
+        },
+        {
+            "id": "n14",
+            "x": 306.51,
+            "y": 297.17,
+            "type": "stairs",
+            "label": "Stairs C - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n15",
+            "x": 303.66,
+            "y": 230.02,
+            "type": "stairs",
+            "label": "Stairs D - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n16",
+            "x": 382.23,
+            "y": 97.14,
+            "type": "stairs",
+            "label": "Stairs F - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n17",
+            "x": 439.38,
+            "y": 182.87,
+            "type": "stairs",
+            "label": "Stairs E - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n18",
+            "x": 467.96,
+            "y": 148.58,
+            "type": "door",
+            "label": "Bilik Bincang Pentadbiran",
+            "svg_id": null
+        },
+        {
+            "id": "n19",
+            "x": 563.68,
+            "y": 128.58,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n20",
+            "x": 519.39,
+            "y": 125.72,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n21",
+            "x": 640.83,
+            "y": 92.86,
+            "type": "stairs",
+            "label": "Stairs H - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n22",
+            "x": 575.11,
+            "y": 180.01,
+            "type": "stairs",
+            "label": "Stairs G - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n23",
+            "x": 726.56,
+            "y": 235.73,
+            "type": "stairs",
+            "label": "Stairs I - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n24",
+            "x": 730.84,
+            "y": 297.17,
+            "type": "stairs",
+            "label": "Stairs J - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n25",
+            "x": 746.56,
+            "y": 331.45,
+            "type": "door",
+            "label": "Bengkel SKK",
+            "svg_id": null
+        },
+        {
+            "id": "n26",
+            "x": 780.85,
+            "y": 284.31,
+            "type": "door",
+            "label": "Makmal Sistem dan Perkakasan",
+            "svg_id": null
+        },
+        {
+            "id": "n27",
+            "x": 820.85,
+            "y": 325.74,
+            "type": "door",
+            "label": "Makmal Sistem",
+            "svg_id": null
+        },
+        {
+            "id": "n28",
+            "x": 860.86,
+            "y": 368.6,
+            "type": "door",
+            "label": "Makmal Rangkaian 1",
+            "svg_id": null
+        },
+        {
+            "id": "n29",
+            "x": 759.42,
+            "y": 381.46,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n30",
+            "x": 799.42,
+            "y": 382.89,
+            "type": "stairs",
+            "label": "Stairs K - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n31",
+            "x": 825.14,
+            "y": 411.46,
+            "type": "door",
+            "label": "Makmal Robotik (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n32",
+            "x": 866.57,
+            "y": 454.32,
+            "type": "door",
+            "label": "Bengkel BITI (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n33",
+            "x": 900.86,
+            "y": 488.61,
+            "type": "door",
+            "label": "Makmal CMERP (FAIX)",
+            "svg_id": null
+        },
+        {
+            "id": "n34",
+            "x": 926.58,
+            "y": 511.47,
+            "type": "door",
+            "label": "Bilik Kuliah 15",
+            "svg_id": null
+        },
+        {
+            "id": "n35",
+            "x": 952.29,
+            "y": 532.9,
+            "type": "door",
+            "label": "Makmal Penyelidikan IS3",
+            "svg_id": null
+        },
+        {
+            "id": "n36",
+            "x": 898,
+            "y": 377.17,
+            "type": "stairs",
+            "label": "Stairs L - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n37",
+            "x": 923.72,
+            "y": 375.74,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n38",
+            "x": 935.15,
+            "y": 434.32,
+            "type": "door",
+            "label": "Makmal Eksekutif",
+            "svg_id": null
+        },
+        {
+            "id": "n39",
+            "x": 980.87,
+            "y": 482.9,
+            "type": "door",
+            "label": "Bengkel Pelajar",
+            "svg_id": null
+        },
+        {
+            "id": "n40",
+            "x": 1016.59,
+            "y": 498.61,
+            "type": "stairs",
+            "label": "Stairs M - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n41",
+            "x": 983.73,
+            "y": 571.48,
+            "type": "stairs",
+            "label": "Stairs N - Level 3",
+            "svg_id": null
+        },
+        {
+            "id": "n42",
+            "x": 952.29,
+            "y": 600.05,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n43",
+            "x": 92.2,
+            "y": 462.9,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n44",
+            "x": 287.94,
+            "y": 267.16,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n45",
+            "x": 419.38,
+            "y": 147.15,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n46",
+            "x": 515.11,
+            "y": 154.29,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n47",
+            "x": 605.12,
+            "y": 141.43,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n48",
+            "x": 735.13,
+            "y": 272.88,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n49",
+            "x": 876.57,
+            "y": 412.89,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        },
+        {
+            "id": "n50",
+            "x": 1006.59,
+            "y": 545.76,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
+        }
+    ],
+    "edges": []
+}

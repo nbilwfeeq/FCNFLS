@@ -7,18 +7,24 @@
 $_SESSION['navigation_token'] ??= bin2hex(random_bytes(32));
 $floor = filter_var($_GET['floor'] ?? '1', FILTER_VALIDATE_INT);
 
-if (!in_array($floor, [1, 2], true)) {
+if (!in_array($floor, [1, 2, 3, 4], true)) {
     $floor = 1;
 }
 require_once dirname(__DIR__, 2) . '/admin/includes/init.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 $floor = filter_var($_GET['floor'] ?? '1', FILTER_VALIDATE_INT);
-if (!in_array($floor, [1, 2], true)) { http_response_code(400); exit('Invalid floor.'); }
+if (!in_array($floor, [1, 2, 3, 4], true)) {
+    http_response_code(400);
+    exit('Invalid floor.');
+}
 
 // Before public deployment, enforce your existing administrator authentication here.
 $_SESSION['navigation_token'] ??= bin2hex(random_bytes(32));
 /* FCNFLS - Level 1 Navigation Graph Editor */
-$svgFile = dirname(__DIR__, 2) . '/assets/images/maps/floor-' . $floor . '.svg';
+$svgFile = dirname(__DIR__, 2) 
+    . '/assets/images/maps/floor-' 
+    . $floor 
+    . '.svg';
 if (!is_file($svgFile)) {
     http_response_code(500);
     exit('Level ' . $floor . ' SVG not found.');
@@ -222,7 +228,30 @@ button,select,input,.toolbar button{background:white;color:var(--ink);border:1px
  <section class="summary-grid" aria-label="Navigation summary"><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8 16 16 8"/></svg></div><p>Navigation Points</p><strong id="summary-nodes">0</strong></div><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 10 11 15 15 21 5"/><circle cx="4" cy="17" r="2"/><circle cx="21" cy="5" r="2"/></svg></div><p>Total Connections</p><strong id="summary-edges">0</strong></div><div class="summary-card"><div class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div><p>Current Floor</p><strong id="summary-floor"><?= sprintf("%02d", $floor) ?></strong></div></section>
 <div class="layout">
 <section class="workspace" aria-label="Map editing workspace">
-<div class="map-bar"><label for="floor-select">Select floor</label><select id="floor-select"><option value="1" <?= $floor === 1 ? 'selected' : '' ?>>Level 1</option><option value="2" <?= $floor === 2 ? 'selected' : '' ?>>Level 2</option></select></div>
+
+<!--floor selection-->
+<div class="map-bar">
+    <label for="floor-select">Select floor</label>
+
+    <select id="floor-select">
+        <option value="1" <?= $floor === 1 ? 'selected' : '' ?>>
+            Level 1
+        </option>
+
+        <option value="2" <?= $floor === 2 ? 'selected' : '' ?>>
+            Level 2
+        </option>
+
+        <option value="3" <?= $floor === 3 ? 'selected' : '' ?>>
+            Level 3
+        </option>
+
+        <option value="4" <?= $floor === 4 ? 'selected' : '' ?>>
+            Level 4
+        </option>
+    </select>
+</div>
+
 <p class="tool-caption">Editing tools</p>
 <div class="tool-group toolbar">
 <button id="mode-select" class="active">1 · Select / Edit</button>
@@ -374,7 +403,7 @@ button,select,input,.toolbar button{background:white;color:var(--ink);border:1px
         const ids = [...svg.querySelectorAll("[id]")]
             .map(element => element.id)
             .filter(id =>
-                /^(?:(room|unavailable|restroom|stairs|lift)-\d+|f2[_-].+)$/i
+                /^(?:(room|unavailable|restroom|stairs|lift)-\d+|f[234][_-].+)$/i
                     .test(id)
             );
         const unique = [...new Set(ids)].sort(

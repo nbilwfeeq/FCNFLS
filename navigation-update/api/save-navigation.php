@@ -10,9 +10,19 @@ function reply($code, $body) {
     exit;
 }
 
-$floor = filter_var($_GET['floor'] ?? '1', FILTER_VALIDATE_INT);
-if (!in_array($floor, [1, 2], true)) reply(400, ['error' => 'Invalid floor']);
-$file = dirname(__DIR__) . '/data/floor-' . $floor . '-navigation.json';
+$floor = filter_var(
+    $_GET['floor'] ?? '1',
+    FILTER_VALIDATE_INT
+);
+
+if (!in_array($floor, [1, 2, 3, 4], true)) {
+    reply(400, ['error' => 'Invalid floor']);
+}
+
+$file = dirname(__DIR__)
+    . '/data/floor-'
+    . $floor
+    . '-navigation.json';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!is_file($file)) reply(200, ['graph' => null]);
