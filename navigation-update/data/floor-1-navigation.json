@@ -51,8 +51,8 @@
         },
         {
             "id": "n7",
-            "x": 248.09,
-            "y": 381.6,
+            "x": 248.56,
+            "y": 376.47,
             "type": "corridor",
             "label": "connecting",
             "svg_id": "restroom-1"
@@ -414,7 +414,7 @@
             "x": 817.01,
             "y": 389.36,
             "type": "corridor",
-            "label": "",
+            "label": "Stairs K - Level 1",
             "svg_id": null
         },
         {
@@ -430,7 +430,7 @@
             "x": 915.11,
             "y": 378.01,
             "type": "stairs",
-            "label": "Stairs K - Level 1",
+            "label": "Stairs L - Level 1",
             "svg_id": null
         },
         {
@@ -446,7 +446,7 @@
             "x": 998.01,
             "y": 558.86,
             "type": "stairs",
-            "label": "Stairs M - Level 1",
+            "label": "Stairs N - Level 1",
             "svg_id": null
         },
         {
@@ -462,7 +462,7 @@
             "x": 1027.79,
             "y": 490.7,
             "type": "stairs",
-            "label": "Stairs L - Level 1",
+            "label": "Stairs M - Level 1",
             "svg_id": null
         }
     ],
@@ -470,14 +470,6 @@
         {
             "from": "n3",
             "to": "n4"
-        },
-        {
-            "from": "n5",
-            "to": "n6"
-        },
-        {
-            "from": "n8",
-            "to": "n9"
         },
         {
             "from": "n11",
@@ -694,6 +686,18 @@
         {
             "from": "n21",
             "to": "n60"
+        },
+        {
+            "from": "n5",
+            "to": "n41"
+        },
+        {
+            "from": "n37",
+            "to": "n54"
+        },
+        {
+            "from": "n41",
+            "to": "n7"
         }
     ]
 }
