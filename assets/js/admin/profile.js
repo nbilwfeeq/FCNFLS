@@ -385,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     body: formData
                 }
-            );
+            ).catch(() => { throw new Error(translations.networkError || translations.saveFailed); });
 
             let data;
 

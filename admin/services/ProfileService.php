@@ -248,12 +248,11 @@ final class ProfileService
 
                 // Update username
 
-                $statement = $this->pdo->prepare(
-                    'UPDATE users
-                    SET password_hash = :password_hash,
-                        session_version = session_version + 1
-                    WHERE user_id = :user_id'
-                );
+               $statement = $this->pdo->prepare(
+              'UPDATE users
+               SET username = :username
+              WHERE user_id = :user_id'
+            );
 
                 $statement->execute([
                     'username' => $username,
@@ -371,10 +370,11 @@ final class ProfileService
                     PASSWORD_DEFAULT
                 );
 
-                $statement = $this->pdo->prepare(
-                    'UPDATE users
-                     SET password_hash = :password_hash
-                     WHERE user_id = :user_id'
+            $statement = $this->pdo->prepare(
+             'UPDATE users
+              SET password_hash = :password_hash,
+               session_version = session_version + 1
+                 WHERE user_id = :user_id'
                 );
 
                 $statement->execute([

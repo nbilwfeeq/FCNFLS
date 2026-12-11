@@ -53,6 +53,11 @@ if ($facility === null) {
     http_response_code(404);
 }
 
+$hasSvg = false;
+$floorSvg = '';
+$node = null;
+$floorNo = 0;
+$navigationUrl = $baseUrl . 'pages/map.php?mode=navigation';
 $facilityName = '';
 $locationDescription = '';
 $typeLabel = '';
@@ -93,6 +98,12 @@ if ($facility !== null) {
     }
 
     $page = 'FCNFLS | ' . $facilityName;
+    require_once __DIR__ . '/../includes/facility-navigation.php';
+    $floorNo = (int) $facility['floor_no'];
+    $floorSvg = 'assets/images/maps/floor-' . $floorNo . '.svg';
+    $hasSvg = in_array($floorNo, [1,2,3,4], true) && is_file(__DIR__ . '/../' . $floorSvg);
+    $node = fcnflsFacilityNode($facility);
+    $navigationUrl = $baseUrl . 'pages/map.php?' . http_build_query(['mode'=>'navigation','floor'=>$floorNo,'facility'=>$facilityId,'destination'=>$node ? 'F'.$floorNo.'_'.$node['id'] : '']);
 }
 
 ?>
@@ -369,7 +380,17 @@ if ($facility !== null) {
 
                             </div>
 
-                            <?php if (!empty($facility['map_image_url'])): ?>
+                            <?php if ($hasSvg): ?>
+                                <div class="overflow-hidden rounded-2xl border border-gray-100 bg-[#f5f5f7]">
+                                    <svg viewBox="0 0 1140 665" style="width:100%;height:auto" role="img" aria-label="<?= e($floorLabel) ?>">
+                                        <image href="<?= e($baseUrl . $floorSvg) ?>" width="1140" height="665" />
+                                        <?php if ($node && is_numeric($node['x'] ?? null) && is_numeric($node['y'] ?? null)): ?>
+                                            <circle cx="<?= (float)$node['x'] ?>" cy="<?= (float)$node['y'] ?>" r="13" fill="#a23b58" stroke="white" stroke-width="4" />
+                                        <?php endif; ?>
+                                    </svg>
+                                </div>
+                                <p class="mt-4 text-xs text-ftmk-grey"><?= e($floorLabel) ?> · <?= e($node && is_numeric($node['x'] ?? null) && is_numeric($node['y'] ?? null) ? ($language === 'ms' ? 'Penanda pintu masuk' : 'Room entrance marker') : ($language === 'ms' ? 'Pelan aras' : 'Floor overview')) ?></p>
+                            <?php elseif (!empty($facility['map_image_url'])): ?>
 
                                 <div class="overflow-hidden rounded-2xl border border-gray-100 bg-[#f5f5f7]">
 
@@ -383,7 +404,7 @@ if ($facility !== null) {
                                 </div>
 
                                 <p class="mt-4 text-xs text-ftmk-grey">
-                                    <?php echo e(t('floor')); ?> plan for <?php echo e($floorLabel); ?>.
+                                    <?php echo e(sprintf(t('details_floor_plan_for'), $floorLabel)); ?>
                                 </p>
 
                             <?php else: ?>
@@ -429,16 +450,17 @@ if ($facility !== null) {
                             </p>
 
                             <a
-                                href="<?php echo $baseUrl; ?>pages/map.php?floor=<?php echo (int) $facility['floor_id']; ?>&facility=<?php echo (int) $facility['facility_id']; ?>"
+                                href="<?= e($navigationUrl) ?>"
                                 class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ftmk-black px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-ftmk-yellow hover:text-ftmk-black"
                             >
 
                                 <i data-lucide="map-pinned" class="h-4 w-4"></i>
 
-                                <?php echo e(t('details_view_campus_map')); ?>
+                                <?= e($language === 'ms' ? 'Dapatkan arah' : 'Get directions') ?>
 
                             </a>
-
+                            <a class="mt-4 block text-sm font-semibold" href="<?= e($baseUrl . 'pages/map.php?floor=' . $floorNo) ?>"><?= e(t('details_view_campus_map')) ?></a>
+                            <?php if (!$node): ?><p class="mt-3 text-xs"><?= e($language === 'ms' ? 'Pilih destinasi secara manual.' : 'Select your destination manually.') ?></p><?php endif; ?>
                         </section>
 
                         <!-- Quick Facts -->

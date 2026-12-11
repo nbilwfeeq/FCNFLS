@@ -472,6 +472,22 @@
             "type": "corridor",
             "label": "",
             "svg_id": null
+        },
+        {
+            "id": "n62",
+            "x": 555.3,
+            "y": 91.42,
+            "type": "door",
+            "label": "Lobi",
+            "svg_id": null
+        },
+        {
+            "id": "n63",
+            "x": 502.34,
+            "y": 153.36,
+            "type": "door",
+            "label": "C-ACT",
+            "svg_id": null
         }
     ],
     "edges": [
@@ -710,6 +726,22 @@
         {
             "from": "n61",
             "to": "n1"
+        },
+        {
+            "from": "n6",
+            "to": "n63"
+        },
+        {
+            "from": "n61",
+            "to": "n62"
+        },
+        {
+            "from": "n50",
+            "to": "n62"
+        },
+        {
+            "from": "n47",
+            "to": "n62"
         }
     ]
 }

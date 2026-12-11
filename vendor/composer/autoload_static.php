@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0bc9d8fed83b3342b17848270b218163
+class ComposerStaticInit827ea58f270cf93dd7295221697d0ae9
 {
     public static $files = array (
         '0174385c3be07e86008907d06ee66531' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Rule/Rule.php',
@@ -12,51 +12,51 @@ class ComposerStaticInit0bc9d8fed83b3342b17848270b218163
     );
 
     public static $prefixLengthsPsr4 = array (
-        'S' => 
+        'S' =>
         array (
             'Svg\\' => 4,
             'Sabberworm\\CSS\\' => 15,
         ),
-        'O' => 
+        'O' =>
         array (
             'OpenSpout\\' => 10,
         ),
-        'M' => 
+        'M' =>
         array (
             'Masterminds\\' => 12,
         ),
-        'F' => 
+        'F' =>
         array (
             'FontLib\\' => 8,
         ),
-        'D' => 
+        'D' =>
         array (
             'Dompdf\\' => 7,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Svg\\' => 
+        'Svg\\' =>
         array (
             0 => __DIR__ . '/..' . '/dompdf/php-svg-lib/src/Svg',
         ),
-        'Sabberworm\\CSS\\' => 
+        'Sabberworm\\CSS\\' =>
         array (
             0 => __DIR__ . '/..' . '/sabberworm/php-css-parser/src',
         ),
-        'OpenSpout\\' => 
+        'OpenSpout\\' =>
         array (
             0 => __DIR__ . '/..' . '/openspout/openspout/src',
         ),
-        'Masterminds\\' => 
+        'Masterminds\\' =>
         array (
             0 => __DIR__ . '/..' . '/masterminds/html5/src',
         ),
-        'FontLib\\' => 
+        'FontLib\\' =>
         array (
             0 => __DIR__ . '/..' . '/dompdf/php-font-lib/src/FontLib',
         ),
-        'Dompdf\\' => 
+        'Dompdf\\' =>
         array (
             0 => __DIR__ . '/..' . '/dompdf/dompdf/src',
         ),
@@ -70,9 +70,9 @@ class ComposerStaticInit0bc9d8fed83b3342b17848270b218163
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit0bc9d8fed83b3342b17848270b218163::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit0bc9d8fed83b3342b17848270b218163::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit0bc9d8fed83b3342b17848270b218163::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit827ea58f270cf93dd7295221697d0ae9::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit827ea58f270cf93dd7295221697d0ae9::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit827ea58f270cf93dd7295221697d0ae9::$classMap;
 
         }, null, ClassLoader::class);
     }

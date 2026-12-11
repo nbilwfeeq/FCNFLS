@@ -210,8 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
         message.className = "admin-muted text-sm";
 
         message.textContent =
-            "Chart library could not be loaded. "
-            + "Analysis results remain available in the table.";
+            config.chartError || "Chart library could not be loaded. Analysis results remain available in the table.";
 
         canvas.replaceWith(message);
 
