@@ -19,8 +19,8 @@
         },
         {
             "id": "n3",
-            "x": 798.8,
-            "y": 292.95,
+            "x": 803.23,
+            "y": 291.18,
             "type": "door",
             "label": "MAKMAL KEJURUTERAAN 1",
             "svg_id": null
@@ -43,8 +43,8 @@
         },
         {
             "id": "n6",
-            "x": 449.09,
-            "y": 190.8,
+            "x": 472.13,
+            "y": 166.34,
             "type": "corridor",
             "label": "nodeS",
             "svg_id": "lift-1"
@@ -67,8 +67,8 @@
         },
         {
             "id": "n9",
-            "x": 267.47,
-            "y": 406.09,
+            "x": 267.98,
+            "y": 412.46,
             "type": "door",
             "label": "MAKMAL MTDS FAIX",
             "svg_id": "restroom-1"
@@ -99,8 +99,8 @@
         },
         {
             "id": "n13",
-            "x": 316,
-            "y": 276.75,
+            "x": 308.52,
+            "y": 274.61,
             "type": "door",
             "label": "STUDIO METASEMESTA",
             "svg_id": null
@@ -115,8 +115,8 @@
         },
         {
             "id": "n15",
-            "x": 336.38,
-            "y": 328.72,
+            "x": 341.7,
+            "y": 338.01,
             "type": "door",
             "label": "ARENA PERMAINAN",
             "svg_id": null
@@ -139,16 +139,16 @@
         },
         {
             "id": "n19",
-            "x": 843.08,
-            "y": 401.51,
+            "x": 842.04,
+            "y": 406.77,
             "type": "door",
             "label": "MAKMAL PENGATURCARAAN 1",
             "svg_id": null
         },
         {
             "id": "n20",
-            "x": 886.14,
-            "y": 443.03,
+            "x": 881.66,
+            "y": 443.92,
             "type": "door",
             "label": "MAKMAL PENGATURCARAAN 2",
             "svg_id": null
@@ -413,7 +413,7 @@
             "id": "n54",
             "x": 817.01,
             "y": 389.36,
-            "type": "corridor",
+            "type": "stairs",
             "label": "Stairs K - Level 1",
             "svg_id": null
         },
@@ -464,6 +464,14 @@
             "type": "stairs",
             "label": "Stairs M - Level 1",
             "svg_id": null
+        },
+        {
+            "id": "n61",
+            "x": 557.54,
+            "y": 173.27,
+            "type": "corridor",
+            "label": "",
+            "svg_id": null
         }
     ],
     "edges": [
@@ -478,10 +486,6 @@
         {
             "from": "n10",
             "to": "n12"
-        },
-        {
-            "from": "n16",
-            "to": "n6"
         },
         {
             "from": "n10",
@@ -596,10 +600,6 @@
             "to": "n38"
         },
         {
-            "from": "n1",
-            "to": "n16"
-        },
-        {
             "from": "n15",
             "to": "n14"
         },
@@ -634,10 +634,6 @@
         {
             "from": "n6",
             "to": "n48"
-        },
-        {
-            "from": "n49",
-            "to": "n16"
         },
         {
             "from": "n1",
@@ -698,6 +694,22 @@
         {
             "from": "n41",
             "to": "n7"
+        },
+        {
+            "from": "n6",
+            "to": "n61"
+        },
+        {
+            "from": "n61",
+            "to": "n16"
+        },
+        {
+            "from": "n61",
+            "to": "n49"
+        },
+        {
+            "from": "n61",
+            "to": "n1"
         }
     ]
 }

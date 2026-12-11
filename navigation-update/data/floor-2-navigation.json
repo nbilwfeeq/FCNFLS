@@ -133,8 +133,8 @@
             "id": "n75",
             "x": 523.68,
             "y": 118.81,
-            "type": "stairs",
-            "label": "",
+            "type": "lift",
+            "label": "Lift Level 2",
             "svg_id": null
         },
         {
@@ -270,7 +270,7 @@
             "x": 860.86,
             "y": 364.55,
             "type": "door",
-            "label": "Makmal Pangkalan Data 3",
+            "label": "Makmal Pangkalan Data 1",
             "svg_id": null
         },
         {
@@ -355,16 +355,16 @@
         },
         {
             "id": "n103",
-            "x": 277.94,
-            "y": 261.69,
+            "x": 299.58,
+            "y": 252.47,
             "type": "corridor",
             "label": "",
             "svg_id": null
         },
         {
             "id": "n104",
-            "x": 416.52,
-            "y": 128.81,
+            "x": 416.37,
+            "y": 148.04,
             "type": "corridor",
             "label": "",
             "svg_id": null
@@ -379,8 +379,8 @@
         },
         {
             "id": "n106",
-            "x": 597.97,
-            "y": 130.24,
+            "x": 616.3,
+            "y": 155.6,
             "type": "corridor",
             "label": "",
             "svg_id": null
@@ -654,6 +654,10 @@
         {
             "from": "n113",
             "to": "n88"
+        },
+        {
+            "from": "n72",
+            "to": "n74"
         }
     ]
 }

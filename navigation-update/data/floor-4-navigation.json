@@ -62,7 +62,7 @@
             "x": 896.57,
             "y": 377.17,
             "type": "stairs",
-            "label": "Stairs K - Level 4",
+            "label": "Stairs L - Level 4",
             "svg_id": null
         },
         {
@@ -142,7 +142,7 @@
             "x": 797.99,
             "y": 382.89,
             "type": "stairs",
-            "label": "Stairs J - Level 4",
+            "label": "Stairs K - Level 4",
             "svg_id": null
         },
         {
@@ -235,8 +235,8 @@
         },
         {
             "id": "n31",
-            "x": 846.57,
-            "y": 382.89,
+            "x": 846.07,
+            "y": 382.49,
             "type": "corridor",
             "label": "",
             "svg_id": null
@@ -266,10 +266,6 @@
         {
             "from": "n27",
             "to": "n28"
-        },
-        {
-            "from": "n28",
-            "to": "n29"
         },
         {
             "from": "n29",
@@ -350,6 +346,14 @@
         {
             "from": "n31",
             "to": "n21"
+        },
+        {
+            "from": "n28",
+            "to": "n31"
+        },
+        {
+            "from": "n31",
+            "to": "n29"
         }
     ]
 }

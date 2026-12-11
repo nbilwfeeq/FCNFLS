@@ -42,51 +42,31 @@ function combineFloorGraphs(floorGraphs) {
 
     });
 
-    // ==========================================
-    // CONNECT MATCHING LIFTS
-    // ==========================================
+    // Connect matching physical stairs and lifts across floors.
+    const connectorKey = node => String(node.label || "")
+        .trim().toLowerCase()
+        .replace(/\s*[-–—]?\s*level\s*\d+\s*$/i, "")
+        .trim().replace(/\s+/g, " ");
 
-    const lifts = nodes.filter(node =>
-        node.type === "lift" &&
-        node.label?.trim()
+    const connectors = nodes.filter(node =>
+        ["stairs", "lift"].includes(node.type) && connectorKey(node)
     );
 
-    for (let i = 0; i < lifts.length; i++) {
-
-        for (let j = i + 1; j < lifts.length; j++) {
-
-            const liftA = lifts[i];
-            const liftB = lifts[j];
-
-            const sameLabel =
-                liftA.label.trim().toUpperCase() ===
-                liftB.label.trim().toUpperCase();
-
-            const differentFloor =
-                liftA.floor !== liftB.floor;
-
-            if (sameLabel && differentFloor) {
-
-                edges.push({
-                    from: liftA.id,
-                    to: liftB.id,
-                    type: "lift",
-                    weight: 100 * Math.abs(
-                        liftA.floor - liftB.floor
-                    )
-                });
-
-                console.log(
-                    "Lift connected:",
-                    liftA.id,
-                    liftB.id
-                );
-
-            }
-
+    for (let i = 0; i < connectors.length; i++) {
+        for (let j = i + 1; j < connectors.length; j++) {
+            const a = connectors[i];
+            const b = connectors[j];
+            const gap = Math.abs(a.floor - b.floor);
+            if (!gap || a.type !== b.type || connectorKey(a) !== connectorKey(b)) continue;
+            if (a.type === "stairs" && gap !== 1) continue;
+            // Do not connect ambiguous duplicate connector names on a floor.
+            if ([a, b].some(n => connectors.filter(c =>
+                c.floor === n.floor && c.type === n.type && connectorKey(c) === connectorKey(n)
+            ).length !== 1)) continue;
+            edges.push({ from: a.id, to: b.id, type: a.type, weight: 100 * gap });
         }
-
     }
+    console.log("FCNFLS cross-floor edges:", edges.filter(e => e.type === "stairs" || e.type === "lift").length);
 
     return {
         nodes,
@@ -100,7 +80,7 @@ function combineFloorGraphs(floorGraphs) {
 // 2. DIJKSTRA SHORTEST PATH
 // ==========================================
 
-function findRoute(startId, destinationId, navigationData) {
+function findRoute(startId, destinationId, navigationData, preference = "shortest") {
 
     const graph = {};
     const distances = {};
@@ -126,6 +106,8 @@ function findRoute(startId, destinationId, navigationData) {
 
     // Register connections
     navigationData.edges.forEach(edge => {
+        if (preference === "lift" && edge.type === "stairs") return;
+        if (preference === "stairs" && edge.type === "lift") return;
 
         const fromNode = nodeMap[edge.from];
         const toNode = nodeMap[edge.to];
@@ -134,8 +116,8 @@ function findRoute(startId, destinationId, navigationData) {
 
         let weight;
 
-        // Use custom weight for lift connections
-        if (edge.type === "lift") {
+        // Use custom weight for vertical connections
+        if (edge.type === "lift" || edge.type === "stairs") {
 
             weight = edge.weight ?? 100;
 
